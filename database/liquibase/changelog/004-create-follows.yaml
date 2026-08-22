@@ -1,0 +1,46 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-create-follows
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: follows
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints: { primaryKey: true, primaryKeyName: pk_follows, nullable: false }
+              - column: { name: follower_user_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: following_user_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint:
+            constraintName: fk_follows_follower
+            baseTableName: follows
+            baseColumnNames: follower_user_id
+            referencedTableName: users
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            constraintName: fk_follows_following
+            baseTableName: follows
+            baseColumnNames: following_user_id
+            referencedTableName: users
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addUniqueConstraint:
+            tableName: follows
+            columnNames: follower_user_id, following_user_id
+            constraintName: uq_follows_pair
+        - sql:
+            sql: ALTER TABLE follows ADD CONSTRAINT ck_follows_not_self CHECK (follower_user_id &lt;&gt; following_user_id)
+        - createIndex:
+            tableName: follows
+            indexName: idx_follows_follower
+            columns:
+              - column: { name: follower_user_id }
+        - createIndex:
+            tableName: follows
+            indexName: idx_follows_following
+            columns:
+              - column: { name: following_user_id }

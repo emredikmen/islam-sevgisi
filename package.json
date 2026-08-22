@@ -1,0 +1,16 @@
+{
+  "name": "islam-sevgisi",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.15.0",
+  "scripts": {
+    "dev:api": "pnpm --filter @islam-sevgisi/api start:dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "db:up": "docker compose up -d postgres redis",
+    "db:down": "docker compose down",
+    "db:migrate": "docker compose run --rm liquibase update",
+    "db:validate": "docker compose run --rm liquibase validate"
+  }
+}

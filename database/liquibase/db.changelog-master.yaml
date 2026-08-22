@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - include:
+      file: changelog/001-create-users.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changelog/002-create-profiles.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changelog/003-create-devices.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changelog/004-create-follows.yaml
+      relativeToChangelogFile: true

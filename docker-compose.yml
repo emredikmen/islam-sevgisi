@@ -1,0 +1,52 @@
+name: islam-sevgisi
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-islam_sevgisi}
+      POSTGRES_USER: ${POSTGRES_USER:-islam_sevgisi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    ports:
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_HOST_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  liquibase:
+    image: liquibase/liquibase:4.31-alpine
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./database/liquibase:/liquibase/changelog:ro
+    environment:
+      LIQUIBASE_COMMAND_CHANGELOG_FILE: /liquibase/changelog/db.changelog-master.yaml
+      LIQUIBASE_COMMAND_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-islam_sevgisi}
+      LIQUIBASE_COMMAND_USERNAME: ${POSTGRES_USER:-islam_sevgisi}
+      LIQUIBASE_COMMAND_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    command: update
+    restart: "no"
+
+volumes:
+  postgres_data:
+  redis_data:
