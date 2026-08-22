@@ -33,7 +33,7 @@ databaseChangeLog:
             columnNames: follower_user_id, following_user_id
             constraintName: uq_follows_pair
         - sql:
-            sql: ALTER TABLE follows ADD CONSTRAINT ck_follows_not_self CHECK (follower_user_id &lt;&gt; following_user_id)
+            sql: ALTER TABLE follows ADD CONSTRAINT ck_follows_not_self CHECK (follower_user_id <> following_user_id)
         - createIndex:
             tableName: follows
             indexName: idx_follows_follower

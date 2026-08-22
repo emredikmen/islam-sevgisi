@@ -31,7 +31,8 @@ if (missingKeys.length > 0) {
 
 const liquibaseEnvironment = {
   ...process.env,
-  LIQUIBASE_COMMAND_CHANGELOG_FILE: resolve('database/liquibase/db.changelog-master.yaml'),
+  LIQUIBASE_SEARCH_PATH: resolve('database/liquibase'),
+  LIQUIBASE_COMMAND_CHANGELOG_FILE: 'db.changelog-master.yaml',
   LIQUIBASE_COMMAND_URL: `jdbc:postgresql://${environment.DB_HOST}:${environment.DB_PORT}/${environment.DB_NAME}`,
   LIQUIBASE_COMMAND_USERNAME: environment.DB_USER,
   LIQUIBASE_COMMAND_PASSWORD: environment.DB_PASSWORD,
