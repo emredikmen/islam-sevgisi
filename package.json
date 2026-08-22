@@ -8,9 +8,9 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "lint": "pnpm -r lint",
-    "db:up": "docker compose up -d postgres redis",
-    "db:down": "docker compose down",
-    "db:migrate": "docker compose run --rm liquibase update",
-    "db:validate": "docker compose run --rm liquibase validate"
+    "db:validate": "node tools/run-liquibase.mjs validate",
+    "db:migrate": "node tools/run-liquibase.mjs update",
+    "db:status": "node tools/run-liquibase.mjs status --verbose",
+    "db:rollback": "node tools/run-liquibase.mjs rollback-count --count=1"
   }
 }

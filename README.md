@@ -1,6 +1,6 @@
 # İslam Sevgisi
 
-İslam Sevgisi ürün ailesinin pnpm tabanlı monorepo'su. Bugün NestJS API ve yerel altyapıyı içerir; React Native mobil ve Next.js web uygulamaları için workspace alanları ayrılmıştır.
+İslam Sevgisi ürün ailesinin pnpm tabanlı monorepo'su. NestJS API ve ortak paketleri içerir; React Native mobil ve Next.js web uygulamaları için workspace alanları ayrılmıştır.
 
 ## Mimari
 
@@ -12,28 +12,61 @@
 - `database/liquibase`: PostgreSQL şemasının tek source of truth'u
 - `infrastructure` ve `docs`: platform yapılandırmaları ve mimari dokümanlar
 
-API; kullanıcı, profil, cihaz ve takip modellerini tek bir user domain modülünde entity, repository ve service katmanlarına ayırır. Şimdilik gereksiz CRUD endpoint'leri yoktur. Kimlik doğrulama ileride Firebase Authentication ile yapılacak; backend parola saklamayacaktır.
+API; kullanıcı, profil, cihaz ve takip modellerini user domain modülünde entity, repository ve service katmanlarına ayırır. Kimlik doğrulama ileride Firebase Authentication ile yapılacak; backend hiçbir zaman kullanıcı parolası saklamayacaktır.
 
-## Ön koşullar
+## Windows ön koşulları
 
-- Node.js 22+
-- pnpm 10+
-- Docker Desktop / Docker Compose
+- Git
+- Node.js 22 veya üzeri
+- pnpm 10 veya üzeri
+- Native PostgreSQL kurulumu ve çalışan Windows service
+- Java 17 veya üzeri
+- PATH üzerinde erişilebilen Liquibase CLI
 
-Host üzerinde PostgreSQL, Redis, Java veya Liquibase kurulması gerekmez.
+Lokal geliştirme Docker gerektirmez. Java, PostgreSQL ve Liquibase işletim sistemi seviyesinde geliştirici tarafından kurulmalıdır.
 
-## Yerel geliştirme
+## Lokal geliştirme
 
-```bash
-copy .env.example .env
-pnpm install
-pnpm db:up
-pnpm db:validate
-pnpm db:migrate
-pnpm dev:api
-```
+1. Repository'yi klonlayıp proje dizinine geçin.
 
-API varsayılan olarak `http://localhost:3000`, health endpoint'i `GET /health`, development Swagger arayüzü `http://localhost:3000/api/docs` adresindedir. Varsayılan 5432 veya 6379 host portu doluysa `.env` içindeki `POSTGRES_HOST_PORT` veya `REDIS_HOST_PORT` değiştirilebilir. API hosttan çalıştığı için `POSTGRES_PORT` ve `REDIS_PORT` değerleri de aynı host portlarına ayarlanmalıdır.
+   ```powershell
+   git clone <repository-url>
+   cd islam-sevgisi
+   ```
+
+2. Bağımlılıkları kurun.
+
+   ```powershell
+   pnpm install
+   ```
+
+3. Örnek environment dosyasını kopyalayıp gerçek lokal bilgilerinizi girin. `.env` Git'e eklenmez.
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+4. PostgreSQL üzerinde `islam_sevgisi` veritabanını oluşturun. Örneğin `createdb` PATH üzerindeyse:
+
+   ```powershell
+   createdb -U postgres islam_sevgisi
+   ```
+
+5. Changelog'u doğrulayın ve migration'ları uygulayın.
+
+   ```powershell
+   pnpm db:validate
+   pnpm db:migrate
+   pnpm db:status
+   ```
+
+6. API'yi başlatın.
+
+   ```powershell
+   pnpm dev:api
+   ```
+
+7. `http://localhost:3000/health` ve development ortamında `http://localhost:3000/api/docs` adreslerini kontrol edin.
 
 ## Komutlar
 
@@ -43,17 +76,21 @@ API varsayılan olarak `http://localhost:3000`, health endpoint'i `GET /health`,
 | `pnpm build` | Tüm workspace paketlerini derler |
 | `pnpm lint` | Tüm workspace paketlerini lint eder |
 | `pnpm test` | Tüm testleri çalıştırır |
-| `pnpm db:up` | PostgreSQL ve Redis'i başlatır |
-| `pnpm db:down` | Container'ları durdurur; named volume'ları korur |
-| `pnpm db:validate` | Changelog'u Docker içindeki Liquibase ile doğrular |
+| `pnpm db:validate` | Native Liquibase CLI ile changelog'u doğrular |
 | `pnpm db:migrate` | Bekleyen Liquibase changeset'lerini uygular |
+| `pnpm db:status` | Changeset durumunu ayrıntılı gösterir |
+| `pnpm db:rollback` | Son changeset'i geri almayı dener; production verisinde kullanmadan önce rollback desteğini kontrol edin |
 
-## Veritabanı kararları
+Liquibase komut runner'ı `.env` içindeki `DB_*` değerlerini Liquibase environment değişkenlerine aktarır. Parola komut satırı argümanlarında veya repository dosyalarında tutulmaz.
+
+## PostgreSQL ve Liquibase kararları
 
 Liquibase şemanın tek source of truth'udur. TypeORM `synchronize: false` ve `migrationsRun: false` ile yalnızca runtime ORM olarak çalışır; TypeORM migration sistemi kullanılmaz.
 
-Uygulama enum'ları PostgreSQL native enum yerine `varchar` kolonlar ve `CHECK` constraint'leriyle tutulur. Böylece yeni değer ekleme, eski değeri dönüştürme ve rollback senaryoları özel enum tiplerinin yaşam döngüsüne bağlanmaz; her değişiklik açık bir Liquibase changeset'i olur.
+Uygulama enum'ları PostgreSQL native enum yerine `varchar` kolonlar ve `CHECK` constraint'leriyle tutulur. Böylece enum değişiklikleri özel PostgreSQL tiplerinin yaşam döngüsüne bağlanmaz.
 
 Uygulanmış changeset dosyaları sonradan değiştirilmemelidir. Her şema değişikliği yeni, sıralı ve değişmez bir changelog dosyası olarak eklenmelidir.
 
-PostgreSQL ve Redis verileri Docker named volume'larında saklanır. `docker compose down` veriyi silmez; volume'ların ayrıca silinmesi veri kaybına yol açar.
+## Redis
+
+Redis; ileride cache, BullMQ, background job ve rate limiting için kullanılacaktır. Şu anda aktif bir Redis/BullMQ provider'ı initialize edilmez ve API başlangıcı Redis bağlantısı beklemez. Lokal varsayılan `REDIS_ENABLED=false` değeridir; Redis kurulumu şu aşamada zorunlu değildir.
