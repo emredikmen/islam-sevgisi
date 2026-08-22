@@ -10,7 +10,14 @@ async function bootstrap(): Promise<void> {
   if (config.get<string>('NODE_ENV') === 'development') {
     const document = SwaggerModule.createDocument(
       app,
-      new DocumentBuilder().setTitle('İslam Sevgisi API').setVersion('0.1').build(),
+      new DocumentBuilder()
+        .setTitle('İslam Sevgisi API')
+        .setVersion('0.1')
+        .addBearerAuth(
+          { type: 'http', scheme: 'bearer', bearerFormat: 'Firebase ID token' },
+          'firebase-auth',
+        )
+        .build(),
     );
     SwaggerModule.setup('api/docs', app, document);
   }

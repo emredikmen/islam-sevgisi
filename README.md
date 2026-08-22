@@ -94,3 +94,7 @@ Uygulanmış changeset dosyaları sonradan değiştirilmemelidir. Her şema değ
 ## Redis
 
 Redis; ileride cache, BullMQ, background job ve rate limiting için kullanılacaktır. Şu anda aktif bir Redis/BullMQ provider'ı initialize edilmez ve API başlangıcı Redis bağlantısı beklemez. Lokal varsayılan `REDIS_ENABLED=false` değeridir; Redis kurulumu şu aşamada zorunlu değildir.
+
+## Firebase Authentication
+
+Backend Firebase Authentication desteği lokal geliştirmede varsayılan olarak `FIREBASE_ENABLED=false` ile kapalıdır. Entegrasyonu aktif etmek için ileride bir Firebase Console projesi gerekecektir. Service account credential dosyası repository dışında tutulmalı ve local ortamda `GOOGLE_APPLICATION_CREDENTIALS` üzerinden Google Application Default Credentials mekanizmasına verilmelidir; gerçek credential veya private key repository dosyalarına eklenmemelidir. İsteğe bağlı, secret olmayan proje kimliği `FIREBASE_PROJECT_ID` ile belirtilebilir.

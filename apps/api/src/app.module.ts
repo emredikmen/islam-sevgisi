@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { join } from 'node:path';
 import { environmentValidationSchema } from './config/environment.validation';
 import { HealthModule } from './common/health/health.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { UserModule } from './modules/user/user.module';
 
 @Module({
@@ -27,6 +28,7 @@ import { UserModule } from './modules/user/user.module';
         migrationsRun: false,
       }),
     }),
+    AuthModule,
     HealthModule,
     UserModule,
   ],
