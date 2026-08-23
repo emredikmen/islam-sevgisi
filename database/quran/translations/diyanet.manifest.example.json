@@ -1,0 +1,35 @@
+{
+  "provider": "Diyanet İşleri Başkanlığı",
+  "source": {
+    "code": "diyanet-kuran-i-kerim-meali",
+    "name": "Diyanet İşleri Başkanlığı Kur’an-ı Kerim Meali",
+    "translator": null,
+    "languageCode": "tr",
+    "publisher": "Diyanet İşleri Başkanlığı",
+    "sourceUrl": "https://kuran.diyanet.gov.tr/",
+    "version": null,
+    "isDefault": false
+  },
+  "license": {
+    "sourceCode": "diyanet-kuran-i-kerim-meali",
+    "status": "UNVERIFIED",
+    "basis": null,
+    "verifiedAt": null,
+    "redistributionAllowed": null,
+    "commercialUseAllowed": null,
+    "digitalPublicationAllowed": null,
+    "attributionRequired": null,
+    "licenseName": null,
+    "licenseUrl": null,
+    "attributionText": null,
+    "notes": "License, redistribution, digital publication and commercial-use permissions are pending verification."
+  },
+  "artifact": {
+    "filename": "diyanet-meal.json",
+    "sha256": null
+  },
+  "expectedSurahCount": 114,
+  "expectedAyahCount": 6236,
+  "parsedDatasetSha256": null,
+  "importerVersion": "1"
+}

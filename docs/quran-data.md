@@ -3,7 +3,7 @@
 ## Current source decisions
 
 - Arabic canonical text: Tanzil Quran Text, Uthmani, version 1.1, CC BY 3.0. The reviewed official artifact was imported on 2026-08-23.
-- Turkish translation: not selected.
+- Turkish translation: Diyanet İşleri Başkanlığı Kur’an-ı Kerim Meali is an import candidate only. License, redistribution, commercial-use, and digital-publication permission remain unverified; it has not been imported.
 - Transliteration: not selected.
 - Audio/reciter: not selected.
 - Surah names, ayah counts, revelation type and revelation order: Tanzil Quran Metadata version 1.0. The artifact header identifies it as `cc-by`; provenance was checked against the official metadata documentation before import. Turkish surah names remain unset.

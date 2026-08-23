@@ -31,3 +31,8 @@ temp/
 # Official Quran artifacts are acquired manually and verified locally.
 database/quran/import/artifacts/
 database/quran/import/*.manifest.local.json
+
+# Translation artifacts and reviewed local permission evidence are never committed.
+database/quran/translations/artifacts/
+database/quran/translations/*.manifest.local.json
+database/quran/translations/licenses/*.local.json
