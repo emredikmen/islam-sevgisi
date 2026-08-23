@@ -72,6 +72,24 @@ export class PostService {
     return this.toList(rows, query.limit, true, true);
   }
 
+  async listFeed(identity: AuthenticatedIdentity, query: PostListQueryDto): Promise<PostListResponseDto> {
+    const requester = await this.users.requireActiveByFirebaseUid(identity.firebaseUid);
+    const cursor = query.cursor ? this.decodeCursor(query.cursor) : undefined;
+    const includePersonalState = requester.userType === UserType.REGISTERED;
+    const rows = includePersonalState
+      ? await this.posts.findHomeFeed(requester.id, query.limit + 1, cursor)
+      : await this.posts.findExplore(requester.id, false, query.limit + 1, cursor);
+    return this.toList(rows, query.limit, includePersonalState);
+  }
+
+  async listExplore(identity: AuthenticatedIdentity, query: PostListQueryDto): Promise<PostListResponseDto> {
+    const requester = await this.users.requireActiveByFirebaseUid(identity.firebaseUid);
+    const cursor = query.cursor ? this.decodeCursor(query.cursor) : undefined;
+    const includePersonalState = requester.userType === UserType.REGISTERED;
+    const rows = await this.posts.findExplore(requester.id, includePersonalState, query.limit + 1, cursor);
+    return this.toList(rows, query.limit, includePersonalState);
+  }
+
   async report(identity: AuthenticatedIdentity, postId: string, input: CreateUserReportDto): Promise<void> {
     const row = await this.posts.findReportableById(postId);
     if (!row) throw new NotFoundException('Post not found');

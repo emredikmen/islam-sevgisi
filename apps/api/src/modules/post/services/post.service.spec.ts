@@ -30,7 +30,7 @@ describe('PostService', () => {
 
   beforeEach(() => {
     posts = { create: jest.fn((input: DeepPartial<Post>): Post => Object.assign(new Post(), input)), save: jest.fn(), findVisibleById: jest.fn(),
-      findReportableById: jest.fn(), findByAuthor: jest.fn(), findBookmarks: jest.fn(), addInteraction: jest.fn(),
+      findReportableById: jest.fn(), findByAuthor: jest.fn(), findBookmarks: jest.fn(), findHomeFeed: jest.fn(), findExplore: jest.fn(), addInteraction: jest.fn(),
       deleteInteraction: jest.fn(), softDelete: jest.fn() } as unknown as jest.Mocked<PostRepository>;
     users = { requireActiveByFirebaseUid: jest.fn() } as unknown as jest.Mocked<UserService>;
     profiles = { findByUserId: jest.fn(), findActiveByUsername: jest.fn() } as unknown as jest.Mocked<ProfileService>;
@@ -43,7 +43,7 @@ describe('PostService', () => {
     posts.save.mockResolvedValue(Object.assign(new Post(), { id: POST_ID }));
     posts.findVisibleById.mockResolvedValue(makeRow());
     posts.findReportableById.mockResolvedValue(makeRow());
-    posts.findByAuthor.mockResolvedValue([]); posts.findBookmarks.mockResolvedValue([]);
+    posts.findByAuthor.mockResolvedValue([]); posts.findBookmarks.mockResolvedValue([]); posts.findHomeFeed.mockResolvedValue([]); posts.findExplore.mockResolvedValue([]);
     posts.addInteraction.mockResolvedValue(true); posts.softDelete.mockResolvedValue(true);
   });
 
@@ -150,6 +150,82 @@ describe('PostService', () => {
     posts.findBookmarks.mockResolvedValue([]); await expect(service.listBookmarks(identity, { limit: 20 })).resolves.toEqual({ items: [], nextCursor: null }); expect(posts.findBookmarks).toHaveBeenCalledTimes(1);
   });
   it('bookmark list exposes only requester personal state', async () => { posts.findBookmarks.mockResolvedValue([makeRow()]); const result = await service.listBookmarks(identity, { limit: 20 }); expect(result.items[0]).not.toHaveProperty('bookmarkUserId'); });
+
+  describe('chronological feeds', () => {
+    it('uses the registered home query with requester state and limit plus one', async () => {
+      posts.findHomeFeed.mockResolvedValue([makeRow()]);
+      const result = await service.listFeed(identity, { limit: 20 });
+      expect(posts.findHomeFeed).toHaveBeenCalledWith(REQUESTER_ID, 21, undefined);
+      expect(posts.findExplore).not.toHaveBeenCalled();
+      expect(result.items[0]).toEqual(expect.objectContaining({ likeCount: 4, isLiked: true, isBookmarked: true }));
+    });
+
+    it('does not fall back to explore for an empty registered feed', async () => {
+      await expect(service.listFeed(identity, { limit: 20 })).resolves.toEqual({ items: [], nextCursor: null });
+      expect(posts.findExplore).not.toHaveBeenCalled();
+    });
+
+    it('uses chronological discovery for guest feed and forces private state false', async () => {
+      users.requireActiveByFirebaseUid.mockResolvedValue(makeUser({ userType: UserType.GUEST }));
+      posts.findExplore.mockResolvedValue([makeRow()]);
+      const result = await service.listFeed(identity, { limit: 20 });
+      expect(posts.findExplore).toHaveBeenCalledWith(REQUESTER_ID, false, 21, undefined);
+      expect(result.items[0]).toEqual(expect.objectContaining({ likeCount: 4, isLiked: false, isBookmarked: false }));
+    });
+
+    it.each([UserType.GUEST, UserType.REGISTERED])('allows ACTIVE %s explore', async (userType) => {
+      users.requireActiveByFirebaseUid.mockResolvedValue(makeUser({ userType }));
+      posts.findExplore.mockResolvedValue([makeRow()]);
+      await expect(service.listExplore(identity, { limit: 20 })).resolves.toEqual(expect.objectContaining({ items: [expect.objectContaining({ id: POST_ID })] }));
+      expect(posts.findExplore).toHaveBeenCalledWith(REQUESTER_ID, userType === UserType.REGISTERED, 21, undefined);
+    });
+
+    it('preserves registered interaction state in explore', async () => {
+      posts.findExplore.mockResolvedValue([makeRow()]);
+      const result = await service.listExplore(identity, { limit: 20 });
+      expect(result.items[0]).toEqual(expect.objectContaining({ isLiked: true, isBookmarked: true }));
+    });
+
+    it('forces guest interaction state false in explore', async () => {
+      users.requireActiveByFirebaseUid.mockResolvedValue(makeUser({ userType: UserType.GUEST }));
+      posts.findExplore.mockResolvedValue([makeRow()]);
+      const result = await service.listExplore(identity, { limit: 20 });
+      expect(result.items[0]).toEqual(expect.objectContaining({ isLiked: false, isBookmarked: false }));
+    });
+
+    it.each(['feed', 'explore'] as const)('%s emits a next cursor from the last returned createdAt and id', async (kind) => {
+      const rows = [makeRow(), makeRow({ id: CURSOR_ID })];
+      if (kind === 'feed') posts.findHomeFeed.mockResolvedValue(rows); else posts.findExplore.mockResolvedValue(rows);
+      const result = kind === 'feed' ? await service.listFeed(identity, { limit: 1 }) : await service.listExplore(identity, { limit: 1 });
+      expect(result.items).toHaveLength(1); expect(result.nextCursor).not.toBeNull();
+    });
+
+    it.each(['feed', 'explore'] as const)('%s cursor continues with decoded deterministic key', async (kind) => {
+      const cursor = Buffer.from(JSON.stringify({ createdAt: CREATED_AT.toISOString(), id: CURSOR_ID })).toString('base64url');
+      if (kind === 'feed') await service.listFeed(identity, { limit: 1, cursor }); else await service.listExplore(identity, { limit: 1, cursor });
+      const expected = { createdAt: CREATED_AT, id: CURSOR_ID };
+      if (kind === 'feed') expect(posts.findHomeFeed).toHaveBeenCalledWith(REQUESTER_ID, 2, expected);
+      else expect(posts.findExplore).toHaveBeenCalledWith(REQUESTER_ID, true, 2, expected);
+    });
+
+    it.each(['feed', 'explore'] as const)('%s rejects an invalid cursor before querying posts', async (kind) => {
+      const action = kind === 'feed' ? service.listFeed(identity, { limit: 20, cursor: 'invalid' }) : service.listExplore(identity, { limit: 20, cursor: 'invalid' });
+      await expect(action).rejects.toBeInstanceOf(BadRequestException);
+      expect(posts.findHomeFeed).not.toHaveBeenCalled(); expect(posts.findExplore).not.toHaveBeenCalled();
+    });
+
+    it.each([UserStatus.SUSPENDED, UserStatus.DELETED])('rejects %s requester for feed and explore', async (status) => {
+      users.requireActiveByFirebaseUid.mockRejectedValue(new ForbiddenException(status));
+      await expect(service.listFeed(identity, { limit: 20 })).rejects.toBeInstanceOf(ForbiddenException);
+      await expect(service.listExplore(identity, { limit: 20 })).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
+    it.each(['firebaseUid', 'authorUserId', 'email', 'deletedAt', 'status'])('does not expose internal %s', async (field) => {
+      posts.findHomeFeed.mockResolvedValue([makeRow()]);
+      const result = await service.listFeed(identity, { limit: 20 });
+      expect(result.items[0]).not.toHaveProperty(field); expect(result.items[0]?.author).not.toHaveProperty(field);
+    });
+  });
 
   it.each([UserType.GUEST, UserType.REGISTERED])('allows ACTIVE %s post report', async (userType) => {
     users.requireActiveByFirebaseUid.mockResolvedValue(makeUser({ userType })); await service.report(identity, POST_ID, { reason: ReportReason.SPAM }); expect(reports.reportPost).toHaveBeenCalledWith(identity, POST_ID, AUTHOR_ID, { reason: ReportReason.SPAM });

@@ -45,6 +45,23 @@ export class PostRepository {
     return query.orderBy('bookmark.created_at', 'DESC').addOrderBy('bookmark.id', 'DESC').take(limit).getRawMany<PostRow>();
   }
 
+  findHomeFeed(userId: string, limit: number, cursor?: PostCursor): Promise<PostRow[]> {
+    const query = this.publicQuery(userId, true, true).andWhere(`(
+      post.author_user_id = :userId
+      OR EXISTS (SELECT 1 FROM follows feed_follow
+        WHERE feed_follow.follower_user_id = :userId
+          AND feed_follow.following_user_id = post.author_user_id)
+    )`, { userId });
+    this.applyCursor(query, cursor, 'post.created_at', 'post.id');
+    return this.applyPostOrder(query, limit).getRawMany<PostRow>();
+  }
+
+  findExplore(userId: string, includePersonalState: boolean, limit: number, cursor?: PostCursor): Promise<PostRow[]> {
+    const query = this.publicQuery(userId, true, includePersonalState);
+    this.applyCursor(query, cursor, 'post.created_at', 'post.id');
+    return this.applyPostOrder(query, limit).getRawMany<PostRow>();
+  }
+
   async addInteraction(kind: 'like' | 'bookmark', postId: string, userId: string, authorUserId: string): Promise<boolean> {
     return this.dataSource.transaction(async (manager) => {
       const post = await manager.getRepository(Post).createQueryBuilder('post').setLock('pessimistic_write')
@@ -81,7 +98,8 @@ export class PostRepository {
     return (result.affected ?? 0) > 0;
   }
 
-  private publicQuery(requesterUserId: string | null, applyBlock = true): SelectQueryBuilder<Post> {
+  private publicQuery(requesterUserId: string | null, applyBlock = true, includePersonalState = true): SelectQueryBuilder<Post> {
+    const personalStateUserId = includePersonalState ? requesterUserId : null;
     const query = this.repository.createQueryBuilder('post')
       .innerJoin('post.author', 'author').innerJoin('author.profile', 'profile')
       .select('post.id', 'id').addSelect('post.author_user_id', 'authorUserId')
@@ -89,8 +107,8 @@ export class PostRepository {
       .addSelect('profile.username', 'username').addSelect('profile.display_name', 'displayName')
       .addSelect('profile.avatar_url', 'avatarUrl').addSelect('profile.account_type', 'accountType')
       .addSelect('(SELECT COUNT(*) FROM post_likes counted_like WHERE counted_like.post_id = post.id)', 'likeCount')
-      .addSelect(requesterUserId ? 'EXISTS(SELECT 1 FROM post_likes own_like WHERE own_like.post_id = post.id AND own_like.user_id = :requesterUserId)' : 'FALSE', 'isLiked')
-      .addSelect(requesterUserId ? 'EXISTS(SELECT 1 FROM post_bookmarks own_bookmark WHERE own_bookmark.post_id = post.id AND own_bookmark.user_id = :requesterUserId)' : 'FALSE', 'isBookmarked')
+      .addSelect(personalStateUserId ? 'EXISTS(SELECT 1 FROM post_likes own_like WHERE own_like.post_id = post.id AND own_like.user_id = :requesterUserId)' : 'FALSE', 'isLiked')
+      .addSelect(personalStateUserId ? 'EXISTS(SELECT 1 FROM post_bookmarks own_bookmark WHERE own_bookmark.post_id = post.id AND own_bookmark.user_id = :requesterUserId)' : 'FALSE', 'isBookmarked')
       .where('post.status = :postStatus AND post.deleted_at IS NULL', { postStatus: PostStatus.ACTIVE })
       .andWhere('author.status = :authorStatus AND author.deleted_at IS NULL', { authorStatus: UserStatus.ACTIVE });
     if (requesterUserId) query.setParameter('requesterUserId', requesterUserId);
@@ -98,6 +116,10 @@ export class PostRepository {
       WHERE (blocked_relation.blocker_user_id = :requesterUserId AND blocked_relation.blocked_user_id = post.author_user_id)
          OR (blocked_relation.blocker_user_id = post.author_user_id AND blocked_relation.blocked_user_id = :requesterUserId))`);
     return query;
+  }
+
+  private applyPostOrder(query: SelectQueryBuilder<Post>, limit: number): SelectQueryBuilder<Post> {
+    return query.orderBy('post.created_at', 'DESC').addOrderBy('post.id', 'DESC').take(limit);
   }
 
   private applyCursor(query: SelectQueryBuilder<Post>, cursor: PostCursor | undefined, dateColumn: string, idColumn: string): void {
