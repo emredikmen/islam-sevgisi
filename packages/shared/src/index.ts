@@ -54,3 +54,10 @@ export enum PostMediaType {
   IMAGE = 'IMAGE',
   VIDEO = 'VIDEO',
 }
+
+export enum MediaUploadStatus {
+  PENDING = 'PENDING',
+  READY = 'READY',
+  ATTACHED = 'ATTACHED',
+  ABORTED = 'ABORTED',
+}

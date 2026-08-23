@@ -11,6 +11,21 @@ describe('post DTO validation', () => {
   it.each(['', '   '])('rejects blank content %p', async (content) => {
     expect(await validate(plainToInstance(CreatePostDto, { content }))).not.toHaveLength(0);
   });
+  it('accepts media-only post input', async () => {
+    expect(await validate(plainToInstance(CreatePostDto, { mediaUploadIds: ['11111111-1111-4111-8111-111111111111'] }))).toHaveLength(0);
+  });
+  it('normalizes blank content when media is present', async () => {
+    const input = plainToInstance(CreatePostDto, { content: '  ', mediaUploadIds: ['11111111-1111-4111-8111-111111111111'] });
+    expect(await validate(input)).toHaveLength(0); expect(input.content).toBeUndefined();
+  });
+  it('rejects more than four media uploads', async () => {
+    const ids = Array.from({ length: 5 }, (_, index) => `11111111-1111-4111-8111-${String(index).padStart(12, '0')}`);
+    expect(await validate(plainToInstance(CreatePostDto, { mediaUploadIds: ids }))).not.toHaveLength(0);
+  });
+  it('rejects duplicate and malformed media upload ids', async () => {
+    const id = '11111111-1111-4111-8111-111111111111';
+    expect(await validate(plainToInstance(CreatePostDto, { mediaUploadIds: [id, id, 'bad'] }))).not.toHaveLength(0);
+  });
   it('rejects content longer than 3000 characters', async () => {
     expect(await validate(plainToInstance(CreatePostDto, { content: 'x'.repeat(3001) }))).not.toHaveLength(0);
   });

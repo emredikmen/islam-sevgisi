@@ -1,4 +1,4 @@
-import { AccountType } from '@islam-sevgisi/shared';
+import { AccountType, PostMediaType } from '@islam-sevgisi/shared';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class PostAuthorDto {
@@ -8,11 +8,22 @@ export class PostAuthorDto {
   @ApiProperty({ enum: AccountType }) accountType!: AccountType;
 }
 
+export class PostMediaResponseDto {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty({ enum: PostMediaType }) mediaType!: PostMediaType;
+  @ApiProperty({ format: 'uri' }) url!: string;
+  @ApiProperty() mimeType!: string;
+  @ApiProperty({ nullable: true }) width!: number | null;
+  @ApiProperty({ nullable: true }) height!: number | null;
+  @ApiProperty({ nullable: true }) durationMs!: number | null;
+  @ApiProperty({ minimum: 0 }) sortOrder!: number;
+}
+
 export class PostResponseDto {
   @ApiProperty({ format: 'uuid' }) id!: string;
   @ApiProperty({ nullable: true }) content!: string | null;
   @ApiProperty({ type: PostAuthorDto }) author!: PostAuthorDto;
-  @ApiProperty({ type: [Object], description: 'Empty until media upload support is introduced' }) media!: never[];
+  @ApiProperty({ type: [PostMediaResponseDto] }) media!: PostMediaResponseDto[];
   @ApiProperty() likeCount!: number;
   @ApiProperty() isLiked!: boolean;
   @ApiProperty() isBookmarked!: boolean;

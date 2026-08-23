@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/unbound-method */
-import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
-import { AccountType, PostStatus, ReportReason, UserStatus, UserType } from '@islam-sevgisi/shared';
+import { BadRequestException, ConflictException, ForbiddenException, GoneException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { AccountType, PostMediaType, PostStatus, ReportReason, UserStatus, UserType } from '@islam-sevgisi/shared';
 import { AuthenticatedIdentity } from '../../auth/models/authenticated-identity';
 import { Profile } from '../../user/entities/profile.entity';
 import { User } from '../../user/entities/user.entity';
@@ -9,9 +9,12 @@ import { ProfileService } from '../../user/services/profile.service';
 import { ReportService } from '../../user/services/report.service';
 import { UserService } from '../../user/services/user.service';
 import { Post } from '../entities/post.entity';
-import { PostRepository, PostRow } from '../repositories/post.repository';
+import { PostMediaRow, PostRepository, PostRow } from '../repositories/post.repository';
+import { MediaAttachmentError } from '../media-attachment.error';
 import { PostService } from './post.service';
 import { DeepPartial } from 'typeorm';
+import { ConfigService } from '@nestjs/config';
+import { ObjectStoragePort } from '../../storage/object-storage.port';
 
 const REQUESTER_ID = '11111111-1111-4111-8111-111111111111';
 const AUTHOR_ID = '22222222-2222-4222-8222-222222222222';
@@ -26,24 +29,30 @@ describe('PostService', () => {
   let profiles: jest.Mocked<ProfileService>;
   let blocks: jest.Mocked<BlockService>;
   let reports: jest.Mocked<ReportService>;
+  let config: jest.Mocked<ConfigService>;
+  let storage: jest.Mocked<ObjectStoragePort>;
   let service: PostService;
 
   beforeEach(() => {
     posts = { create: jest.fn((input: DeepPartial<Post>): Post => Object.assign(new Post(), input)), save: jest.fn(), findVisibleById: jest.fn(),
-      findReportableById: jest.fn(), findByAuthor: jest.fn(), findBookmarks: jest.fn(), findHomeFeed: jest.fn(), findExplore: jest.fn(), addInteraction: jest.fn(),
+      findReportableById: jest.fn(), findByAuthor: jest.fn(), findBookmarks: jest.fn(), findHomeFeed: jest.fn(), findExplore: jest.fn(),
+      findMediaByPostIds: jest.fn(), createWithMedia: jest.fn(), addInteraction: jest.fn(),
       deleteInteraction: jest.fn(), softDelete: jest.fn() } as unknown as jest.Mocked<PostRepository>;
     users = { requireActiveByFirebaseUid: jest.fn() } as unknown as jest.Mocked<UserService>;
     profiles = { findByUserId: jest.fn(), findActiveByUsername: jest.fn() } as unknown as jest.Mocked<ProfileService>;
     blocks = { requireNoBlockBetween: jest.fn() } as unknown as jest.Mocked<BlockService>;
     reports = { reportPost: jest.fn() } as unknown as jest.Mocked<ReportService>;
-    service = new PostService(posts, users, profiles, blocks, reports);
+    config = { get: jest.fn(() => true) } as unknown as jest.Mocked<ConfigService>;
+    storage = { getPublicUrl: jest.fn((key: string) => `https://media.example/${key}`) } as unknown as jest.Mocked<ObjectStoragePort>;
+    service = new PostService(posts, users, profiles, blocks, reports, config, storage);
     users.requireActiveByFirebaseUid.mockResolvedValue(makeUser());
     profiles.findByUserId.mockResolvedValue(new Profile());
     profiles.findActiveByUsername.mockResolvedValue(Object.assign(new Profile(), { userId: AUTHOR_ID }));
     posts.save.mockResolvedValue(Object.assign(new Post(), { id: POST_ID }));
+    posts.createWithMedia.mockResolvedValue(Object.assign(new Post(), { id: POST_ID }));
     posts.findVisibleById.mockResolvedValue(makeRow());
     posts.findReportableById.mockResolvedValue(makeRow());
-    posts.findByAuthor.mockResolvedValue([]); posts.findBookmarks.mockResolvedValue([]); posts.findHomeFeed.mockResolvedValue([]); posts.findExplore.mockResolvedValue([]);
+    posts.findByAuthor.mockResolvedValue([]); posts.findBookmarks.mockResolvedValue([]); posts.findHomeFeed.mockResolvedValue([]); posts.findExplore.mockResolvedValue([]); posts.findMediaByPostIds.mockResolvedValue([]);
     posts.addInteraction.mockResolvedValue(true); posts.softDelete.mockResolvedValue(true);
   });
 
@@ -71,6 +80,37 @@ describe('PostService', () => {
     const response = await service.create(identity, { content: 'text' });
     expect(response.author).toEqual({ username: 'author', displayName: 'Author', avatarUrl: null, accountType: AccountType.STANDARD });
     expect(response.author).not.toHaveProperty('userId'); expect(response.author).not.toHaveProperty('firebaseUid');
+  });
+  it('creates a media-only post atomically', async () => {
+    await service.create(identity, { mediaUploadIds: [CURSOR_ID] });
+    expect(posts.createWithMedia).toHaveBeenCalledWith(REQUESTER_ID, null, [CURSOR_ID]); expect(posts.save).not.toHaveBeenCalled();
+  });
+  it('creates text plus media with normalized content', async () => {
+    await service.create(identity, { content: ' text ', mediaUploadIds: [CURSOR_ID] });
+    expect(posts.createWithMedia).toHaveBeenCalledWith(REQUESTER_ID, 'text', [CURSOR_ID]);
+  });
+  it('rejects empty post input', async () => { await expect(service.create(identity, {})).rejects.toBeInstanceOf(BadRequestException); });
+  it('keeps text-only post working while storage is disabled', async () => {
+    config.get.mockReturnValue(false); await expect(service.create(identity, { content: 'text' })).resolves.toEqual(expect.objectContaining({ id: POST_ID }));
+  });
+  it('returns 503 for media attachment while storage is disabled', async () => {
+    config.get.mockReturnValue(false); await expect(service.create(identity, { mediaUploadIds: [CURSOR_ID] })).rejects.toBeInstanceOf(ServiceUnavailableException);
+  });
+  it.each([['NOT_FOUND', NotFoundException], ['NOT_READY', ConflictException], ['EXPIRED', GoneException], ['TOO_MANY_VIDEOS', BadRequestException]] as const)('maps attachment %s failure', async (failure, exception) => {
+    posts.createWithMedia.mockRejectedValue(new MediaAttachmentError(failure));
+    await expect(service.create(identity, { mediaUploadIds: [CURSOR_ID] })).rejects.toBeInstanceOf(exception);
+  });
+  it('returns public media without storage key or upload id', async () => {
+    posts.findMediaByPostIds.mockResolvedValue([makeMediaRow()]);
+    const result = await service.get(identity, POST_ID);
+    expect(result.media[0]).toEqual(expect.objectContaining({ mediaType: PostMediaType.IMAGE, url: 'https://media.example/media/user/object', sortOrder: 0 }));
+    expect(result.media[0]).not.toHaveProperty('storageKey'); expect(result.media[0]).not.toHaveProperty('uploadId');
+  });
+  it.each(['listUserPosts', 'listFeed', 'listExplore', 'listBookmarks'] as const)('%s loads media once for the page', async (method) => {
+    posts.findByAuthor.mockResolvedValue([makeRow()]); posts.findHomeFeed.mockResolvedValue([makeRow()]); posts.findExplore.mockResolvedValue([makeRow()]); posts.findBookmarks.mockResolvedValue([makeRow()]);
+    if (method === 'listUserPosts') await service.listUserPosts(identity, 'author', { limit: 20 });
+    else await service[method](identity, { limit: 20 });
+    expect(posts.findMediaByPostIds).toHaveBeenCalledTimes(1); expect(posts.findMediaByPostIds).toHaveBeenCalledWith([POST_ID]);
   });
 
   it.each([UserType.GUEST, UserType.REGISTERED])('allows %s post detail', async (userType) => {
@@ -242,4 +282,8 @@ function makeUser(overrides: Partial<User> = {}): User {
 function makeRow(overrides: Partial<PostRow> = {}): PostRow {
   return { id: POST_ID, authorUserId: AUTHOR_ID, content: 'content', createdAt: CREATED_AT, username: 'author', displayName: 'Author',
     avatarUrl: null, accountType: AccountType.STANDARD, likeCount: '4', isLiked: true, isBookmarked: true, ...overrides };
+}
+function makeMediaRow(overrides: Partial<PostMediaRow> = {}): PostMediaRow {
+  return { id: CURSOR_ID, postId: POST_ID, mediaType: PostMediaType.IMAGE, storageKey: 'media/user/object', mimeType: 'image/jpeg',
+    width: null, height: null, durationMs: null, sortOrder: 0, ...overrides };
 }

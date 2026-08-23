@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from '../auth/auth.module';
 import { UserModule } from '../user/user.module';
+import { StorageModule } from '../storage/storage.module';
 import { BookmarksController } from './controllers/bookmarks.controller';
 import { ExploreController } from './controllers/explore.controller';
 import { FeedController } from './controllers/feed.controller';
@@ -15,7 +16,7 @@ import { PostRepository } from './repositories/post.repository';
 import { PostService } from './services/post.service';
 
 @Module({
-  imports: [AuthModule, UserModule, TypeOrmModule.forFeature([Post, PostMedia, PostLike, PostBookmark])],
+  imports: [AuthModule, UserModule, StorageModule, TypeOrmModule.forFeature([Post, PostMedia, PostLike, PostBookmark])],
   controllers: [PostsController, UserPostsController, BookmarksController, FeedController, ExploreController],
   providers: [PostRepository, PostService],
 })

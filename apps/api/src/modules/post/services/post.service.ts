@@ -1,4 +1,5 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, GoneException, Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PostStatus, UserType } from '@islam-sevgisi/shared';
 import { AuthenticatedIdentity } from '../../auth/models/authenticated-identity';
 import { CreateUserReportDto } from '../../user/dto/create-user-report.dto';
@@ -6,10 +7,13 @@ import { BlockService } from '../../user/services/block.service';
 import { ProfileService } from '../../user/services/profile.service';
 import { ReportService } from '../../user/services/report.service';
 import { UserService } from '../../user/services/user.service';
+import { OBJECT_STORAGE, ObjectStoragePort } from '../../storage/object-storage.port';
 import { CreatePostDto } from '../dto/create-post.dto';
+import { Post } from '../entities/post.entity';
 import { PostListQueryDto } from '../dto/post-list-query.dto';
-import { PostListResponseDto, PostResponseDto } from '../dto/post-response.dto';
-import { PostCursor, PostRepository, PostRow } from '../repositories/post.repository';
+import { PostListResponseDto, PostMediaResponseDto, PostResponseDto } from '../dto/post-response.dto';
+import { MediaAttachmentError } from '../media-attachment.error';
+import { PostCursor, PostMediaRow, PostRepository, PostRow } from '../repositories/post.repository';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -21,23 +25,32 @@ export class PostService {
     private readonly profiles: ProfileService,
     private readonly blocks: BlockService,
     private readonly reports: ReportService,
+    private readonly config: ConfigService,
+    @Inject(OBJECT_STORAGE) private readonly storage: ObjectStoragePort,
   ) {}
 
   async create(identity: AuthenticatedIdentity, input: CreatePostDto): Promise<PostResponseDto> {
     const user = await this.requireWriter(identity);
     if (!await this.profiles.findByUserId(user.id)) throw new ForbiddenException('Profile onboarding is required to create posts');
-    const post = this.posts.create({ authorUserId: user.id, content: input.content.trim(), status: PostStatus.ACTIVE, deletedAt: null });
-    const saved = await this.posts.save(post);
+    const content = input.content?.trim() || null;
+    const mediaUploadIds = input.mediaUploadIds ?? [];
+    if (!content && mediaUploadIds.length === 0) throw new BadRequestException('Post content or media is required');
+    if (mediaUploadIds.length > 0 && !this.config.get<boolean>('STORAGE_ENABLED')) throw new ServiceUnavailableException('Media storage is unavailable');
+    let saved: Post;
+    try {
+      if (mediaUploadIds.length > 0) saved = await this.posts.createWithMedia(user.id, content, mediaUploadIds);
+      else saved = await this.posts.save(this.posts.create({ authorUserId: user.id, content, status: PostStatus.ACTIVE, deletedAt: null }));
+    } catch (error: unknown) { this.mapAttachmentError(error); }
     const row = await this.posts.findVisibleById(saved.id, user.id);
     if (!row) throw new NotFoundException('Post not found');
-    return this.toResponse(row, true);
+    return this.toResponse(row, true, await this.posts.findMediaByPostIds([row.id]));
   }
 
   async get(identity: AuthenticatedIdentity, postId: string): Promise<PostResponseDto> {
     const requester = await this.users.requireActiveByFirebaseUid(identity.firebaseUid);
     const row = await this.posts.findVisibleById(postId, requester.id);
     if (!row) throw new NotFoundException('Post not found');
-    return this.toResponse(row, requester.userType === UserType.REGISTERED);
+    return this.toResponse(row, requester.userType === UserType.REGISTERED, await this.posts.findMediaByPostIds([row.id]));
   }
 
   async listUserPosts(identity: AuthenticatedIdentity, username: string, query: PostListQueryDto): Promise<PostListResponseDto> {
@@ -114,18 +127,34 @@ export class PostService {
     return user;
   }
 
-  private toResponse(row: PostRow, includePersonalState: boolean): PostResponseDto {
+  private toResponse(row: PostRow, includePersonalState: boolean, mediaRows: PostMediaRow[]): PostResponseDto {
     return { id: row.id, content: row.content, author: { username: row.username, displayName: row.displayName,
-      avatarUrl: row.avatarUrl, accountType: row.accountType }, media: [], likeCount: Number(row.likeCount),
+      avatarUrl: row.avatarUrl, accountType: row.accountType }, media: mediaRows.map((media) => this.toMediaResponse(media)), likeCount: Number(row.likeCount),
       isLiked: includePersonalState && Boolean(row.isLiked), isBookmarked: includePersonalState && Boolean(row.isBookmarked),
       createdAt: this.asDate(row.createdAt).toISOString() };
   }
 
-  private toList(rows: PostRow[], limit: number, includePersonalState: boolean, bookmarkCursor = false): PostListResponseDto {
+  private async toList(rows: PostRow[], limit: number, includePersonalState: boolean, bookmarkCursor = false): Promise<PostListResponseDto> {
     const page = rows.slice(0, limit);
     const last = page[page.length - 1];
-    return { items: page.map((row) => this.toResponse(row, includePersonalState)), nextCursor: rows.length > limit && last
+    const mediaRows = await this.posts.findMediaByPostIds(page.map((row) => row.id));
+    const byPost = new Map<string, PostMediaRow[]>();
+    for (const media of mediaRows) byPost.set(media.postId, [...(byPost.get(media.postId) ?? []), media]);
+    return { items: page.map((row) => this.toResponse(row, includePersonalState, byPost.get(row.id) ?? [])), nextCursor: rows.length > limit && last
       ? this.encodeCursor(bookmarkCursor ? last.cursorCreatedAt : last.createdAt, bookmarkCursor ? last.cursorId : last.id) : null };
+  }
+
+  private toMediaResponse(media: PostMediaRow): PostMediaResponseDto {
+    return { id: media.id, mediaType: media.mediaType, url: this.storage.getPublicUrl(media.storageKey), mimeType: media.mimeType,
+      width: media.width, height: media.height, durationMs: media.durationMs, sortOrder: media.sortOrder };
+  }
+
+  private mapAttachmentError(error: unknown): never {
+    if (!(error instanceof MediaAttachmentError)) throw error;
+    if (error.failure === 'NOT_FOUND') throw new NotFoundException('Media upload not found');
+    if (error.failure === 'EXPIRED') throw new GoneException('Media upload expired');
+    if (error.failure === 'TOO_MANY_VIDEOS') throw new BadRequestException('A post can contain at most one video');
+    throw new ConflictException('Media upload is not ready for attachment');
   }
 
   private encodeCursor(date: Date | undefined, id: string | undefined): string {

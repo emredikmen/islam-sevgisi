@@ -1,0 +1,40 @@
+databaseChangeLog:
+  - changeSet:
+      id: 012-create-media-uploads
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: media_uploads
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, primaryKeyName: pk_media_uploads, nullable: false } }
+              - column: { name: owner_user_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: storage_key, type: varchar(1024), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_media_uploads_storage_key } }
+              - column: { name: media_type, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: mime_type, type: varchar(255), constraints: { nullable: false } }
+              - column: { name: expected_size_bytes, type: bigint, constraints: { nullable: false } }
+              - column: { name: actual_size_bytes, type: bigint }
+              - column: { name: status, type: varchar(20), defaultValue: PENDING, constraints: { nullable: false } }
+              - column: { name: expires_at, type: timestamptz, constraints: { nullable: false } }
+              - column: { name: completed_at, type: timestamptz }
+              - column: { name: attached_at, type: timestamptz }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint: { constraintName: fk_media_uploads_owner, baseTableName: media_uploads, baseColumnNames: owner_user_id, referencedTableName: users, referencedColumnNames: id, onDelete: CASCADE }
+        - sql:
+            sql: ALTER TABLE media_uploads ADD CONSTRAINT ck_media_uploads_type CHECK (media_type IN ('IMAGE', 'VIDEO'))
+        - sql:
+            sql: ALTER TABLE media_uploads ADD CONSTRAINT ck_media_uploads_status CHECK (status IN ('PENDING', 'READY', 'ATTACHED', 'ABORTED'))
+        - sql:
+            sql: ALTER TABLE media_uploads ADD CONSTRAINT ck_media_uploads_expected_size CHECK (expected_size_bytes > 0)
+        - sql:
+            sql: ALTER TABLE media_uploads ADD CONSTRAINT ck_media_uploads_actual_size CHECK (actual_size_bytes IS NULL OR actual_size_bytes > 0)
+        - createIndex:
+            tableName: media_uploads
+            indexName: idx_media_uploads_owner
+            columns:
+              - column: { name: owner_user_id }
+        - createIndex:
+            tableName: media_uploads
+            indexName: idx_media_uploads_status_expires
+            columns:
+              - column: { name: status }
+              - column: { name: expires_at }

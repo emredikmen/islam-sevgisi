@@ -32,3 +32,6 @@ databaseChangeLog:
   - include:
       file: changelog/011-create-post-bookmarks.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changelog/012-create-media-uploads.yaml
+      relativeToChangelogFile: true

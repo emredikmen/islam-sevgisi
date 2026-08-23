@@ -1,5 +1,9 @@
 /* eslint-disable @typescript-eslint/unbound-method */
-import { DataSource, Repository, SelectQueryBuilder } from 'typeorm';
+import { MediaUploadStatus, PostMediaType } from '@islam-sevgisi/shared';
+import { DataSource, EntityManager, Repository, SelectQueryBuilder } from 'typeorm';
+import { MediaUpload } from '../../media/entities/media-upload.entity';
+import { PostMedia } from '../entities/post-media.entity';
+import { MediaAttachmentError } from '../media-attachment.error';
 import { Post } from '../entities/post.entity';
 import { PostRepository } from './post.repository';
 
@@ -78,6 +82,45 @@ describe('PostRepository feed queries', () => {
   }
 });
 
+describe('PostRepository media attachment transaction', () => {
+  it('locks uploads and atomically transfers server metadata in client sort order', async () => {
+    const first = makeUpload('33333333-3333-4333-8333-333333333333', PostMediaType.IMAGE);
+    const second = makeUpload('22222222-2222-4222-8222-222222222222', PostMediaType.VIDEO);
+    const fixture = makeTransactionFixture([second, first]);
+    const result = await fixture.repository.createWithMedia(USER_ID, null, [first.id, second.id]);
+    expect(result.id).toBe(CURSOR_ID); expect(fixture.uploadQuery.setLock).toHaveBeenCalledWith('pessimistic_write');
+    expect(fixture.mediaRepository.save).toHaveBeenCalledWith([
+      expect.objectContaining({ storageKey: first.storageKey, mediaType: PostMediaType.IMAGE, sortOrder: 0 }),
+      expect.objectContaining({ storageKey: second.storageKey, mediaType: PostMediaType.VIDEO, sortOrder: 1 }),
+    ]);
+    expect(first.status).toBe(MediaUploadStatus.ATTACHED); expect(second.status).toBe(MediaUploadStatus.ATTACHED);
+  });
+
+  it('fails before post persistence when an upload is not READY', async () => {
+    const fixture = makeTransactionFixture([makeUpload(CURSOR_ID, PostMediaType.IMAGE, { status: MediaUploadStatus.PENDING })]);
+    await expect(fixture.repository.createWithMedia(USER_ID, 'text', [CURSOR_ID])).rejects.toEqual(expect.objectContaining({ failure: 'NOT_READY' }));
+    expect(fixture.postRepository.save).not.toHaveBeenCalled(); expect(fixture.mediaRepository.save).not.toHaveBeenCalled();
+  });
+
+  it('prevents reuse after the first attachment state transition', async () => {
+    const upload = makeUpload(CURSOR_ID, PostMediaType.IMAGE); const fixture = makeTransactionFixture([upload]);
+    await fixture.repository.createWithMedia(USER_ID, null, [CURSOR_ID]);
+    await expect(fixture.repository.createWithMedia(USER_ID, null, [CURSOR_ID])).rejects.toBeInstanceOf(MediaAttachmentError);
+    expect(fixture.postRepository.save).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects another owner without exposing the upload', async () => {
+    const fixture = makeTransactionFixture([makeUpload(CURSOR_ID, PostMediaType.IMAGE, { ownerUserId: '99999999-9999-4999-8999-999999999999' })]);
+    await expect(fixture.repository.createWithMedia(USER_ID, null, [CURSOR_ID])).rejects.toEqual(expect.objectContaining({ failure: 'NOT_FOUND' }));
+  });
+
+  it('rejects more than one video inside the locked transaction', async () => {
+    const secondId = '33333333-3333-4333-8333-333333333333';
+    const fixture = makeTransactionFixture([makeUpload(CURSOR_ID, PostMediaType.VIDEO), makeUpload(secondId, PostMediaType.VIDEO)]);
+    await expect(fixture.repository.createWithMedia(USER_ID, null, [CURSOR_ID, secondId])).rejects.toEqual(expect.objectContaining({ failure: 'TOO_MANY_VIDEOS' }));
+  });
+});
+
 function makeQueryBuilder(): jest.Mocked<SelectQueryBuilder<Post>> {
   const query = {} as jest.Mocked<SelectQueryBuilder<Post>>;
   for (const method of ['innerJoin', 'select', 'addSelect', 'where', 'andWhere', 'setParameter', 'orderBy', 'addOrderBy', 'take'] as const) {
@@ -85,4 +128,23 @@ function makeQueryBuilder(): jest.Mocked<SelectQueryBuilder<Post>> {
   }
   query.getRawMany = jest.fn().mockResolvedValue([]);
   return query;
+}
+
+function makeUpload(id: string, mediaType: PostMediaType, overrides: Partial<MediaUpload> = {}): MediaUpload {
+  return Object.assign(new MediaUpload(), { id, ownerUserId: USER_ID, storageKey: `media/${id}`, mediaType, mimeType: mediaType === PostMediaType.IMAGE ? 'image/jpeg' : 'video/mp4',
+    status: MediaUploadStatus.READY, expiresAt: new Date(Date.now() + 60_000), attachedAt: null, ...overrides });
+}
+
+function makeTransactionFixture(uploads: MediaUpload[]) {
+  const uploadQuery = { setLock: jest.fn(), where: jest.fn(), orderBy: jest.fn(), getMany: jest.fn(async () => uploads) };
+  uploadQuery.setLock.mockReturnValue(uploadQuery); uploadQuery.where.mockReturnValue(uploadQuery); uploadQuery.orderBy.mockReturnValue(uploadQuery);
+  const uploadRepository = { createQueryBuilder: jest.fn(() => uploadQuery), save: jest.fn(async (value: MediaUpload[]) => value) };
+  const postRepository = { create: jest.fn((value: Partial<Post>) => Object.assign(new Post(), value)), save: jest.fn(async (value: Post) => Object.assign(value, { id: CURSOR_ID })) };
+  const mediaRepository = { create: jest.fn((value: Partial<PostMedia>) => Object.assign(new PostMedia(), value)), save: jest.fn(async (value: PostMedia[]) => value) };
+  const manager = { getRepository: jest.fn((entity: typeof MediaUpload | typeof Post | typeof PostMedia) => {
+    if (entity === MediaUpload) return uploadRepository; if (entity === Post) return postRepository; return mediaRepository;
+  }) } as unknown as EntityManager;
+  const dataSource = { transaction: jest.fn(async (work: (manager: EntityManager) => Promise<Post>) => work(manager)) } as unknown as DataSource;
+  const repository = new PostRepository({} as Repository<Post>, dataSource);
+  return { repository, uploadQuery, uploadRepository, postRepository, mediaRepository };
 }

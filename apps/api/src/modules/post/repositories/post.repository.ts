@@ -1,13 +1,16 @@
-import { AccountType, PostStatus, UserStatus } from '@islam-sevgisi/shared';
+import { AccountType, MediaUploadStatus, PostMediaType, PostStatus, UserStatus } from '@islam-sevgisi/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, DeepPartial, Repository, SelectQueryBuilder } from 'typeorm';
 import { User } from '../../user/entities/user.entity';
 import { UserBlock } from '../../user/entities/user-block.entity';
 import { Profile } from '../../user/entities/profile.entity';
+import { MediaUpload } from '../../media/entities/media-upload.entity';
 import { PostBookmark } from '../entities/post-bookmark.entity';
 import { PostLike } from '../entities/post-like.entity';
 import { Post } from '../entities/post.entity';
+import { PostMedia } from '../entities/post-media.entity';
+import { MediaAttachmentError } from '../media-attachment.error';
 
 export interface PostRow {
   id: string; authorUserId: string; content: string | null; createdAt: Date;
@@ -16,12 +19,52 @@ export interface PostRow {
   cursorCreatedAt?: Date; cursorId?: string;
 }
 export interface PostCursor { createdAt: Date; id: string; }
+export interface PostMediaRow {
+  id: string; postId: string; mediaType: PostMediaType; storageKey: string; mimeType: string;
+  width: number | null; height: number | null; durationMs: number | null; sortOrder: number;
+}
 
 @Injectable()
 export class PostRepository {
   constructor(@InjectRepository(Post) private readonly repository: Repository<Post>, private readonly dataSource: DataSource) {}
   create(input: DeepPartial<Post>): Post { return this.repository.create(input); }
   save(post: Post): Promise<Post> { return this.repository.save(post); }
+
+  async createWithMedia(authorUserId: string, content: string | null, mediaUploadIds: string[]): Promise<Post> {
+    return this.dataSource.transaction(async (manager) => {
+      const sortedIds = [...mediaUploadIds].sort();
+      const uploads = await manager.getRepository(MediaUpload).createQueryBuilder('upload').setLock('pessimistic_write')
+        .where('upload.id IN (:...uploadIds)', { uploadIds: sortedIds }).orderBy('upload.id', 'ASC').getMany();
+      if (uploads.length !== sortedIds.length || uploads.some((upload) => upload.ownerUserId !== authorUserId)) {
+        throw new MediaAttachmentError('NOT_FOUND');
+      }
+      const now = new Date();
+      if (uploads.some((upload) => upload.expiresAt.getTime() <= now.getTime())) throw new MediaAttachmentError('EXPIRED');
+      if (uploads.some((upload) => upload.status !== MediaUploadStatus.READY)) throw new MediaAttachmentError('NOT_READY');
+      if (uploads.filter((upload) => upload.mediaType === PostMediaType.VIDEO).length > 1) throw new MediaAttachmentError('TOO_MANY_VIDEOS');
+      const byId = new Map(uploads.map((upload) => [upload.id, upload]));
+      const post = await manager.getRepository(Post).save(manager.getRepository(Post).create({ authorUserId, content, status: PostStatus.ACTIVE, deletedAt: null }));
+      await manager.getRepository(PostMedia).save(mediaUploadIds.map((id, sortOrder) => {
+        const upload = byId.get(id);
+        if (!upload) throw new MediaAttachmentError('NOT_FOUND');
+        return manager.getRepository(PostMedia).create({ postId: post.id, mediaType: upload.mediaType, storageKey: upload.storageKey,
+          mimeType: upload.mimeType, width: null, height: null, durationMs: null, sortOrder });
+      }));
+      for (const upload of uploads) { upload.status = MediaUploadStatus.ATTACHED; upload.attachedAt = now; }
+      await manager.getRepository(MediaUpload).save(uploads);
+      return post;
+    });
+  }
+
+  findMediaByPostIds(postIds: string[]): Promise<PostMediaRow[]> {
+    if (postIds.length === 0) return Promise.resolve([]);
+    return this.dataSource.getRepository(PostMedia).createQueryBuilder('media')
+      .select('media.id', 'id').addSelect('media.post_id', 'postId').addSelect('media.media_type', 'mediaType')
+      .addSelect('media.storage_key', 'storageKey').addSelect('media.mime_type', 'mimeType')
+      .addSelect('media.width', 'width').addSelect('media.height', 'height').addSelect('media.duration_ms', 'durationMs')
+      .addSelect('media.sort_order', 'sortOrder').where('media.post_id IN (:...postIds)', { postIds })
+      .orderBy('media.post_id', 'ASC').addOrderBy('media.sort_order', 'ASC').getRawMany<PostMediaRow>();
+  }
 
   findVisibleById(postId: string, requesterUserId: string): Promise<PostRow | undefined> {
     return this.publicQuery(requesterUserId).andWhere('post.id = :postId', { postId }).getRawOne<PostRow>();

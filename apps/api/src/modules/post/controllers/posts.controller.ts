@@ -16,8 +16,8 @@ import { PostService } from '../services/post.service';
 @Controller({ path: 'posts', version: '1' })
 export class PostsController {
   constructor(private readonly posts: PostService) {}
-  @HttpPost() @ApiOperation({ summary: 'Create a plain-text post' }) @ApiCreatedResponse({ type: PostResponseDto })
-  @ApiBadRequestResponse({ description: 'Post content is invalid' }) @ApiForbiddenResponse({ description: 'Registration, active account, and profile onboarding are required' })
+  @HttpPost() @ApiOperation({ summary: 'Create a text and/or media post' }) @ApiCreatedResponse({ type: PostResponseDto })
+  @ApiBadRequestResponse({ description: 'Post content or media upload ids are invalid' }) @ApiForbiddenResponse({ description: 'Registration, active account, and profile onboarding are required' })
   @ApiUnauthorizedResponse({ description: 'Firebase authentication failed' })
   create(@CurrentIdentity() identity: AuthenticatedIdentity, @Body() input: CreatePostDto): Promise<PostResponseDto> { return this.posts.create(identity, input); }
 
