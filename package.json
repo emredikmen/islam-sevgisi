@@ -11,6 +11,9 @@
     "db:validate": "node tools/run-liquibase.mjs validate",
     "db:migrate": "node tools/run-liquibase.mjs update",
     "db:status": "node tools/run-liquibase.mjs status --verbose",
-    "db:rollback": "node tools/run-liquibase.mjs rollback-count --count=1"
+    "db:rollback": "node tools/run-liquibase.mjs rollback-count --count=1",
+    "quran:manifest:tanzil": "pnpm --filter @islam-sevgisi/api exec ts-node src/modules/quran/import/tanzil.cli.ts manifest",
+    "quran:validate:tanzil": "pnpm --filter @islam-sevgisi/api exec ts-node src/modules/quran/import/tanzil.cli.ts validate",
+    "quran:import:tanzil": "pnpm --filter @islam-sevgisi/api exec ts-node src/modules/quran/import/tanzil.cli.ts import"
   }
 }

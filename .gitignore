@@ -27,3 +27,7 @@ Desktop.ini
 tmp/
 temp/
 *.pid
+
+# Official Quran artifacts are acquired manually and verified locally.
+database/quran/import/artifacts/
+database/quran/import/*.manifest.local.json

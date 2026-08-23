@@ -25,6 +25,9 @@ export class QuranTextSourceDto {
   @ApiProperty() code!: string;
   @ApiProperty() name!: string;
   @ApiPropertyOptional({ nullable: true }) publisher!: string | null;
+  @ApiPropertyOptional({ nullable: true }) sourceUrl!: string | null;
+  @ApiPropertyOptional({ nullable: true }) licenseName!: string | null;
+  @ApiPropertyOptional({ nullable: true }) licenseUrl!: string | null;
   @ApiPropertyOptional({ nullable: true }) version!: string | null;
   @ApiPropertyOptional({ nullable: true, description: 'Attribution required by the text dataset' }) attributionText!: string | null;
 }
@@ -38,13 +41,14 @@ export class QuranAyahDto {
 }
 
 export class QuranSurahDetailDto extends QuranSurahSummaryDto {
-  @ApiProperty({ type: QuranTranslationSourceDto }) translationSource!: QuranTranslationSourceDto;
+  @ApiPropertyOptional({ type: QuranTextSourceDto, nullable: true }) arabicSource!: QuranTextSourceDto | null;
+  @ApiPropertyOptional({ type: QuranTranslationSourceDto, nullable: true }) translationSource!: QuranTranslationSourceDto | null;
   @ApiProperty({ type: [QuranAyahDto] }) ayahs!: QuranAyahDto[];
 }
 
 export class QuranAyahDetailDto extends QuranAyahDto {
   @ApiProperty({ type: QuranSurahSummaryDto }) surah!: QuranSurahSummaryDto;
-  @ApiProperty({ type: QuranTranslationSourceDto }) translationSource!: QuranTranslationSourceDto;
+  @ApiPropertyOptional({ type: QuranTranslationSourceDto, nullable: true }) translationSource!: QuranTranslationSourceDto | null;
   @ApiProperty({ type: QuranTextSourceDto }) arabicSource!: QuranTextSourceDto;
   @ApiPropertyOptional({ type: QuranTextSourceDto, nullable: true }) transliterationSource!: QuranTextSourceDto | null;
 }
@@ -70,5 +74,5 @@ export class QuranBookmarkDto {
 export class QuranBookmarkListDto {
   @ApiProperty({ type: [QuranBookmarkDto] }) items!: QuranBookmarkDto[];
   @ApiPropertyOptional({ nullable: true }) nextCursor!: string | null;
-  @ApiProperty({ type: QuranTranslationSourceDto }) translationSource!: QuranTranslationSourceDto;
+  @ApiPropertyOptional({ type: QuranTranslationSourceDto, nullable: true }) translationSource!: QuranTranslationSourceDto | null;
 }

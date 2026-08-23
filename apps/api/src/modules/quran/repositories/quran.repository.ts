@@ -18,14 +18,14 @@ export class QuranRepository {
   findAyah(surahId: number, ayahNumber: number): Promise<QuranAyah | null> {
     return this.ayahs.findOne({ where: { surahId, ayahNumber }, relations: { arabicSource: true, transliterationSource: true } });
   }
-  listAyahs(surahId: number): Promise<QuranAyah[]> { return this.ayahs.find({ where: { surahId }, order: { ayahNumber: 'ASC' } }); }
+  listAyahs(surahId: number): Promise<QuranAyah[]> { return this.ayahs.find({ where: { surahId }, relations: { arabicSource: true }, order: { ayahNumber: 'ASC' } }); }
   listSources(): Promise<QuranTranslationSource[]> { return this.sources.find({ where: { isActive: true }, order: { languageCode: 'ASC', name: 'ASC' } }); }
   findSource(code?: string): Promise<QuranTranslationSource | null> {
     return code ? this.sources.findOneBy({ code, isActive: true }) : this.sources.findOneBy({ languageCode: 'tr', isDefault: true, isActive: true });
   }
   async translationMap(ayahIds: string[], sourceId: string): Promise<Map<string, string>> {
     if (ayahIds.length === 0) return new Map();
-    const rows = await this.ayahs.manager.createQueryBuilder().select('t.ayah_id', 'ayahId').addSelect('t.translation_text', 'text')
+    const rows = await this.ayahs.manager.createQueryBuilder().select('t.ayah_id', 'ayahId').addSelect('t.text', 'text')
       .from('quran_translations', 't').where('t.translation_source_id = :sourceId', { sourceId }).andWhere('t.ayah_id IN (:...ayahIds)', { ayahIds }).getRawMany<{ ayahId: string; text: string }>();
     return new Map(rows.map((row) => [row.ayahId, row.text]));
   }

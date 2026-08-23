@@ -1,0 +1,20 @@
+{
+  "provider": "Tanzil Project",
+  "product": "Tanzil Quran Text",
+  "version": "1.1",
+  "textType": "Uthmani",
+  "sourceUrl": "https://tanzil.net/download/",
+  "licenseUrl": "https://tanzil.net/docs/Text_License",
+  "acquiredAt": "REPLACE_AFTER_MANUAL_DOWNLOAD",
+  "sha256": "REPLACE_WITH_64_LOWERCASE_HEX_CHARACTERS",
+  "expectedAyahCount": 6236,
+  "importerVersion": "1",
+  "options": {
+    "outputFormat": "Text with aya numbers",
+    "includePauseMarks": true,
+    "includeSajdahSigns": false,
+    "includeRubElHizbSigns": false,
+    "includeTatweelBelowSuperscriptAlefs": false,
+    "includeSequentialTanweens": false
+  }
+}
