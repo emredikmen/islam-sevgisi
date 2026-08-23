@@ -38,7 +38,7 @@ export class QuranRepository {
   async removeBookmark(userId: string, ayahId: string): Promise<void> { await this.bookmarks.delete({ userId, ayahId }); }
   async listBookmarks(userId: string, limit: number, cursor?: { createdAt: Date; id: string }): Promise<QuranBookmark[]> {
     const query = this.bookmarks.createQueryBuilder('bookmark').leftJoinAndSelect('bookmark.ayah', 'ayah').leftJoinAndSelect('ayah.surah', 'surah')
-      .where('bookmark.user_id = :userId', { userId }).orderBy('bookmark.created_at', 'DESC').addOrderBy('bookmark.id', 'DESC').take(limit + 1);
+      .where('bookmark.user_id = :userId', { userId }).orderBy('bookmark.createdAt', 'DESC').addOrderBy('bookmark.id', 'DESC').take(limit + 1);
     if (cursor) query.andWhere(new Brackets((where) => where.where('bookmark.created_at < :createdAt', cursor).orWhere('bookmark.created_at = :createdAt AND bookmark.id < :id', cursor)));
     return query.getMany();
   }

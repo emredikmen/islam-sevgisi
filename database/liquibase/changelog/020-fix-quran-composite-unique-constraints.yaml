@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: 020-fix-quran-composite-unique-constraints
+      author: islam-sevgisi
+      changes:
+        - dropUniqueConstraint:
+            tableName: quran_ayahs
+            constraintName: uq_quran_ayahs_surah_number
+        - addUniqueConstraint:
+            tableName: quran_ayahs
+            columnNames: surah_id, ayah_number
+            constraintName: uq_quran_ayahs_surah_number
+        - dropUniqueConstraint:
+            tableName: quran_translations
+            constraintName: uq_quran_translations_ayah_source
+        - addUniqueConstraint:
+            tableName: quran_translations
+            columnNames: ayah_id, translation_source_id
+            constraintName: uq_quran_translations_ayah_source
+        - dropUniqueConstraint:
+            tableName: quran_bookmarks
+            constraintName: uq_quran_bookmarks_user_ayah
+        - addUniqueConstraint:
+            tableName: quran_bookmarks
+            columnNames: user_id, ayah_id
+            constraintName: uq_quran_bookmarks_user_ayah
