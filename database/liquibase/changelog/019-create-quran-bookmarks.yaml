@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 019-create-quran-bookmarks
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: quran_bookmarks
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, primaryKeyName: pk_quran_bookmarks, nullable: false } }
+              - column: { name: user_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: ayah_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint: { constraintName: fk_quran_bookmarks_user, baseTableName: quran_bookmarks, baseColumnNames: user_id, referencedTableName: users, referencedColumnNames: id, onDelete: CASCADE }
+        - addForeignKeyConstraint: { constraintName: fk_quran_bookmarks_ayah, baseTableName: quran_bookmarks, baseColumnNames: ayah_id, referencedTableName: quran_ayahs, referencedColumnNames: id, onDelete: CASCADE }
+        - addUniqueConstraint: { tableName: quran_bookmarks, columnNames: user_id, ayah_id, constraintName: uq_quran_bookmarks_user_ayah }
+        - createIndex: { tableName: quran_bookmarks, indexName: idx_quran_bookmarks_user_created, columns: [ { column: { name: user_id } }, { column: { name: created_at, descending: true } }, { column: { name: id, descending: true } } ] }

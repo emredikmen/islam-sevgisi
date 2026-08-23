@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: 015-create-quran-ayahs
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: quran_ayahs
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, primaryKeyName: pk_quran_ayahs, nullable: false } }
+              - column: { name: surah_id, type: smallint, constraints: { nullable: false } }
+              - column: { name: ayah_number, type: smallint, constraints: { nullable: false } }
+              - column: { name: global_ayah_number, type: integer }
+              - column: { name: arabic_text, type: text, constraints: { nullable: false } }
+              - column: { name: arabic_text_source_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: transliteration, type: text }
+              - column: { name: transliteration_source_id, type: uuid }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint: { constraintName: fk_quran_ayahs_surah, baseTableName: quran_ayahs, baseColumnNames: surah_id, referencedTableName: quran_surahs, referencedColumnNames: id, onDelete: CASCADE }
+        - addForeignKeyConstraint: { constraintName: fk_quran_ayahs_arabic_source, baseTableName: quran_ayahs, baseColumnNames: arabic_text_source_id, referencedTableName: quran_text_sources, referencedColumnNames: id }
+        - addForeignKeyConstraint: { constraintName: fk_quran_ayahs_transliteration_source, baseTableName: quran_ayahs, baseColumnNames: transliteration_source_id, referencedTableName: quran_text_sources, referencedColumnNames: id }
+        - addUniqueConstraint: { tableName: quran_ayahs, columnNames: surah_id, ayah_number, constraintName: uq_quran_ayahs_surah_number }
+        - sql: { sql: "ALTER TABLE quran_ayahs ADD CONSTRAINT ck_quran_ayahs_number CHECK (ayah_number > 0), ADD CONSTRAINT ck_quran_ayahs_arabic_text CHECK (length(btrim(arabic_text)) > 0)" }

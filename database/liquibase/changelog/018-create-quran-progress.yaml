@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 018-create-quran-progress
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: quran_progress
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, primaryKeyName: pk_quran_progress, nullable: false } }
+              - column: { name: user_id, type: uuid, constraints: { nullable: false, unique: true, uniqueConstraintName: uq_quran_progress_user } }
+              - column: { name: surah_id, type: smallint, constraints: { nullable: false } }
+              - column: { name: ayah_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint: { constraintName: fk_quran_progress_user, baseTableName: quran_progress, baseColumnNames: user_id, referencedTableName: users, referencedColumnNames: id, onDelete: CASCADE }
+        - addForeignKeyConstraint: { constraintName: fk_quran_progress_surah, baseTableName: quran_progress, baseColumnNames: surah_id, referencedTableName: quran_surahs, referencedColumnNames: id }
+        - addForeignKeyConstraint: { constraintName: fk_quran_progress_ayah, baseTableName: quran_progress, baseColumnNames: ayah_id, referencedTableName: quran_ayahs, referencedColumnNames: id }

@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 017-create-quran-translations
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: quran_translations
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, primaryKeyName: pk_quran_translations, nullable: false } }
+              - column: { name: ayah_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: translation_source_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: text, type: text, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint: { constraintName: fk_quran_translations_ayah, baseTableName: quran_translations, baseColumnNames: ayah_id, referencedTableName: quran_ayahs, referencedColumnNames: id, onDelete: CASCADE }
+        - addForeignKeyConstraint: { constraintName: fk_quran_translations_source, baseTableName: quran_translations, baseColumnNames: translation_source_id, referencedTableName: quran_translation_sources, referencedColumnNames: id }
+        - addUniqueConstraint: { tableName: quran_translations, columnNames: ayah_id, translation_source_id, constraintName: uq_quran_translations_ayah_source }
+        - createIndex: { tableName: quran_translations, indexName: idx_quran_translations_source_ayah, columns: [ { column: { name: translation_source_id } }, { column: { name: ayah_id } } ] }
+        - sql: { sql: "ALTER TABLE quran_translations ADD CONSTRAINT ck_quran_translations_text CHECK (length(btrim(text)) > 0)" }

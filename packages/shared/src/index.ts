@@ -61,3 +61,13 @@ export enum MediaUploadStatus {
   ATTACHED = 'ATTACHED',
   ABORTED = 'ABORTED',
 }
+
+export enum QuranRevelationType {
+  MECCAN = 'MECCAN',
+  MEDINAN = 'MEDINAN',
+}
+
+export enum QuranTextSourceType {
+  ARABIC = 'ARABIC',
+  TRANSLITERATION = 'TRANSLITERATION',
+}

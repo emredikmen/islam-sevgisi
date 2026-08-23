@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 013-create-quran-surahs
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: quran_surahs
+            columns:
+              - column: { name: id, type: smallint, constraints: { primaryKey: true, primaryKeyName: pk_quran_surahs, nullable: false } }
+              - column: { name: surah_number, type: smallint, constraints: { nullable: false, unique: true, uniqueConstraintName: uq_quran_surahs_number } }
+              - column: { name: name_arabic, type: varchar(255), constraints: { nullable: false } }
+              - column: { name: name_latin, type: varchar(255), constraints: { nullable: false } }
+              - column: { name: name_turkish, type: varchar(255) }
+              - column: { name: revelation_type, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: ayah_count, type: smallint, constraints: { nullable: false } }
+              - column: { name: revelation_order, type: smallint }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - sql: { sql: "ALTER TABLE quran_surahs ADD CONSTRAINT ck_quran_surahs_number CHECK (surah_number BETWEEN 1 AND 114), ADD CONSTRAINT ck_quran_surahs_ayah_count CHECK (ayah_count > 0), ADD CONSTRAINT ck_quran_surahs_revelation CHECK (revelation_type IN ('MECCAN','MEDINAN'))" }

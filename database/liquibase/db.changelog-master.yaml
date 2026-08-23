@@ -35,3 +35,10 @@ databaseChangeLog:
   - include:
       file: changelog/012-create-media-uploads.yaml
       relativeToChangelogFile: true
+  - include: { file: changelog/013-create-quran-surahs.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/014-create-quran-text-sources.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/015-create-quran-ayahs.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/016-create-quran-translation-sources.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/017-create-quran-translations.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/018-create-quran-progress.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/019-create-quran-bookmarks.yaml, relativeToChangelogFile: true }
