@@ -71,3 +71,7 @@ export enum QuranTextSourceType {
   ARABIC = 'ARABIC',
   TRANSLITERATION = 'TRANSLITERATION',
 }
+
+export enum DhikrSourceType { QURAN = 'QURAN', HADITH = 'HADITH', BOOK = 'BOOK', OTHER = 'OTHER' }
+export enum DhikrKind { PREDEFINED = 'PREDEFINED', CUSTOM = 'CUSTOM' }
+export enum DhikrStatus { ACTIVE = 'ACTIVE', INACTIVE = 'INACTIVE', DELETED = 'DELETED' }

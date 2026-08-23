@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 025-create-dhikr-count-operations
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: dhikr_count_operations
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, primaryKeyName: pk_dhikr_count_operations, nullable: false } }
+              - column: { name: operation_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: user_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: dhikr_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: increment_count, type: integer, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint: { constraintName: fk_dhikr_operations_user, baseTableName: dhikr_count_operations, baseColumnNames: user_id, referencedTableName: users, referencedColumnNames: id, onDelete: CASCADE }
+        - addForeignKeyConstraint: { constraintName: fk_dhikr_operations_dhikr, baseTableName: dhikr_count_operations, baseColumnNames: dhikr_id, referencedTableName: dhikrs, referencedColumnNames: id, onDelete: CASCADE }
+        - addUniqueConstraint:
+            tableName: dhikr_count_operations
+            columnNames: user_id, operation_id
+            constraintName: uq_dhikr_operations_user_operation
+        - sql: { sql: "ALTER TABLE dhikr_count_operations ADD CONSTRAINT ck_dhikr_operations_increment CHECK (increment_count > 0)" }

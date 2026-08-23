@@ -45,3 +45,8 @@ databaseChangeLog:
   - include:
       file: changelog/020-fix-quran-composite-unique-constraints.yaml
       relativeToChangelogFile: true
+  - include: { file: changelog/021-create-dhikr-sources.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/022-create-dhikrs.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/023-create-dhikr-goals.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/024-create-dhikr-progress.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/025-create-dhikr-count-operations.yaml, relativeToChangelogFile: true }

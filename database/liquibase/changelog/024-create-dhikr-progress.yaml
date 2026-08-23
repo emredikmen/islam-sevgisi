@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: 024-create-dhikr-progress
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: dhikr_progress
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, primaryKeyName: pk_dhikr_progress, nullable: false } }
+              - column: { name: user_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: dhikr_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: current_count, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+              - column: { name: lifetime_count, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+              - column: { name: last_counted_at, type: timestamptz }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint: { constraintName: fk_dhikr_progress_user, baseTableName: dhikr_progress, baseColumnNames: user_id, referencedTableName: users, referencedColumnNames: id, onDelete: CASCADE }
+        - addForeignKeyConstraint: { constraintName: fk_dhikr_progress_dhikr, baseTableName: dhikr_progress, baseColumnNames: dhikr_id, referencedTableName: dhikrs, referencedColumnNames: id, onDelete: CASCADE }
+        - addUniqueConstraint:
+            tableName: dhikr_progress
+            columnNames: user_id, dhikr_id
+            constraintName: uq_dhikr_progress_user_dhikr
+        - sql: { sql: "ALTER TABLE dhikr_progress ADD CONSTRAINT ck_dhikr_progress_counts CHECK (current_count >= 0 AND lifetime_count >= 0)" }

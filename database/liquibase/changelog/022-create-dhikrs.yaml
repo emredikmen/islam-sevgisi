@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 022-create-dhikrs
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: dhikrs
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, primaryKeyName: pk_dhikrs, nullable: false } }
+              - column: { name: kind, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: owner_user_id, type: uuid }
+              - column: { name: source_id, type: uuid }
+              - column: { name: title, type: varchar(100), constraints: { nullable: false } }
+              - column: { name: arabic_text, type: varchar(500) }
+              - column: { name: transliteration, type: varchar(500) }
+              - column: { name: meaning_tr, type: varchar(1000) }
+              - column: { name: status, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: deleted_at, type: timestamptz }
+        - addForeignKeyConstraint: { constraintName: fk_dhikrs_owner, baseTableName: dhikrs, baseColumnNames: owner_user_id, referencedTableName: users, referencedColumnNames: id, onDelete: CASCADE }
+        - addForeignKeyConstraint: { constraintName: fk_dhikrs_source, baseTableName: dhikrs, baseColumnNames: source_id, referencedTableName: dhikr_sources, referencedColumnNames: id }
+        - sql: { sql: "ALTER TABLE dhikrs ADD CONSTRAINT ck_dhikrs_kind CHECK (kind IN ('PREDEFINED','CUSTOM')), ADD CONSTRAINT ck_dhikrs_status CHECK (status IN ('ACTIVE','INACTIVE','DELETED')), ADD CONSTRAINT ck_dhikrs_ownership CHECK ((kind = 'PREDEFINED' AND owner_user_id IS NULL) OR (kind = 'CUSTOM' AND owner_user_id IS NOT NULL AND source_id IS NULL)), ADD CONSTRAINT ck_dhikrs_title CHECK (length(btrim(title)) > 0)" }
+        - createIndex: { tableName: dhikrs, indexName: idx_dhikrs_kind_status, columns: [ { column: { name: kind } }, { column: { name: status } } ] }
+        - createIndex: { tableName: dhikrs, indexName: idx_dhikrs_owner_status, columns: [ { column: { name: owner_user_id } }, { column: { name: status } } ] }

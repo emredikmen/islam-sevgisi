@@ -9,6 +9,7 @@ import { UserModule } from './modules/user/user.module';
 import { PostModule } from './modules/post/post.module';
 import { MediaModule } from './modules/media/media.module';
 import { QuranModule } from './modules/quran/quran.module';
+import { DhikrModule } from './modules/dhikr/dhikr.module';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { QuranModule } from './modules/quran/quran.module';
     PostModule,
     MediaModule,
     QuranModule,
+    DhikrModule,
   ],
 })
 export class AppModule {}
