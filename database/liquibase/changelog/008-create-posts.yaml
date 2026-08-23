@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-create-posts
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: posts
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, primaryKeyName: pk_posts, nullable: false } }
+              - column: { name: author_user_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: content, type: text }
+              - column: { name: status, type: varchar(20), defaultValue: ACTIVE, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: deleted_at, type: timestamptz }
+        - addForeignKeyConstraint: { constraintName: fk_posts_author, baseTableName: posts, baseColumnNames: author_user_id, referencedTableName: users, referencedColumnNames: id, onDelete: CASCADE }
+        - sql:
+            sql: ALTER TABLE posts ADD CONSTRAINT ck_posts_status CHECK (status IN ('ACTIVE', 'DELETED', 'REMOVED'))
+        - createIndex:
+            tableName: posts
+            indexName: idx_posts_author_created
+            columns:
+              - column: { name: author_user_id }
+              - column: { name: created_at, descending: true }
+              - column: { name: id, descending: true }

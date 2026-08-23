@@ -1,0 +1,29 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-create-post-media
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: post_media
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, primaryKeyName: pk_post_media, nullable: false } }
+              - column: { name: post_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: media_type, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: storage_key, type: varchar(1024), constraints: { nullable: false } }
+              - column: { name: mime_type, type: varchar(255) }
+              - column: { name: width, type: integer }
+              - column: { name: height, type: integer }
+              - column: { name: duration_ms, type: integer }
+              - column: { name: sort_order, type: integer, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint: { constraintName: fk_post_media_post, baseTableName: post_media, baseColumnNames: post_id, referencedTableName: posts, referencedColumnNames: id, onDelete: CASCADE }
+        - addUniqueConstraint: { tableName: post_media, columnNames: post_id, sort_order, constraintName: uq_post_media_sort_order }
+        - sql:
+            sql: ALTER TABLE post_media ADD CONSTRAINT ck_post_media_type CHECK (media_type IN ('IMAGE', 'VIDEO'))
+        - sql:
+            sql: ALTER TABLE post_media ADD CONSTRAINT ck_post_media_sort_order CHECK (sort_order >= 0)
+        - createIndex:
+            tableName: post_media
+            indexName: idx_post_media_post
+            columns:
+              - column: { name: post_id }

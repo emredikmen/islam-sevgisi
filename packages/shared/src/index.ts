@@ -43,3 +43,14 @@ export enum ReportStatus {
   RESOLVED = 'RESOLVED',
   REJECTED = 'REJECTED',
 }
+
+export enum PostStatus {
+  ACTIVE = 'ACTIVE',
+  DELETED = 'DELETED',
+  REMOVED = 'REMOVED',
+}
+
+export enum PostMediaType {
+  IMAGE = 'IMAGE',
+  VIDEO = 'VIDEO',
+}

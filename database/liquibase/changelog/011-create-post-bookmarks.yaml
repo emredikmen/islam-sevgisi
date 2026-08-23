@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011-create-post-bookmarks
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: post_bookmarks
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, primaryKeyName: pk_post_bookmarks, nullable: false } }
+              - column: { name: post_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: user_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint: { constraintName: fk_post_bookmarks_post, baseTableName: post_bookmarks, baseColumnNames: post_id, referencedTableName: posts, referencedColumnNames: id, onDelete: CASCADE }
+        - addForeignKeyConstraint: { constraintName: fk_post_bookmarks_user, baseTableName: post_bookmarks, baseColumnNames: user_id, referencedTableName: users, referencedColumnNames: id, onDelete: CASCADE }
+        - addUniqueConstraint: { tableName: post_bookmarks, columnNames: user_id, post_id, constraintName: uq_post_bookmarks_pair }
+        - createIndex:
+            tableName: post_bookmarks
+            indexName: idx_post_bookmarks_user_created
+            columns:
+              - column: { name: user_id }
+              - column: { name: created_at, descending: true }
+              - column: { name: id, descending: true }
+        - createIndex:
+            tableName: post_bookmarks
+            indexName: idx_post_bookmarks_post
+            columns:
+              - column: { name: post_id }

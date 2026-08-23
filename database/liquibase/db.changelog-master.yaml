@@ -20,3 +20,15 @@ databaseChangeLog:
   - include:
       file: changelog/007-create-reports.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changelog/008-create-posts.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changelog/009-create-post-media.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changelog/010-create-post-likes.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changelog/011-create-post-bookmarks.yaml
+      relativeToChangelogFile: true

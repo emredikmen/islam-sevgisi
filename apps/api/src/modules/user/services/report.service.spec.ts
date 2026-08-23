@@ -84,10 +84,28 @@ describe('ReportService', () => {
     reports.save.mockRejectedValue(new Error('database offline'));
     await expect(service.reportUser(identity, 'target_user', { reason: ReportReason.SPAM })).rejects.toThrow('database offline');
   });
+
+  it('sets POST target type and server moderation state', async () => {
+    await service.reportPost(identity, POST_ID, TARGET_ID, { reason: ReportReason.VIOLENCE });
+    expect(reports.create).toHaveBeenCalledWith(expect.objectContaining({ reporterUserId: REPORTER_ID,
+      targetType: ReportTargetType.POST, targetId: POST_ID, status: ReportStatus.PENDING }));
+  });
+
+  it('rejects reporting an own post', async () => {
+    await expect(service.reportPost(identity, POST_ID, REPORTER_ID, { reason: ReportReason.SPAM })).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('keeps duplicate active POST report idempotent', async () => {
+    reports.findActiveDuplicate.mockResolvedValue(new Report());
+    await service.reportPost(identity, POST_ID, TARGET_ID, { reason: ReportReason.SPAM });
+    expect(reports.findActiveDuplicate).toHaveBeenCalledWith(REPORTER_ID, ReportTargetType.POST, POST_ID, ReportReason.SPAM);
+    expect(reports.save).not.toHaveBeenCalled();
+  });
 });
 
 const REPORTER_ID = '11111111-1111-4111-8111-111111111111';
 const TARGET_ID = '22222222-2222-4222-8222-222222222222';
+const POST_ID = '33333333-3333-4333-8333-333333333333';
 function makeUser(overrides: Partial<User> = {}): User {
   return Object.assign(new User(), { id: REPORTER_ID, firebaseUid: 'uid', userType: UserType.GUEST,
     status: UserStatus.ACTIVE, deletedAt: null, ...overrides });

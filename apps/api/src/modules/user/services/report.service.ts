@@ -26,12 +26,21 @@ export class ReportService {
     ]);
     if (!target) throw new NotFoundException('Public profile not found');
     if (reporter.id === target.userId) throw new BadRequestException('Users cannot report themselves');
-    if (await this.reports.findActiveDuplicate(reporter.id, target.userId, input.reason)) return;
+    await this.submit(reporter.id, ReportTargetType.USER, target.userId, input);
+  }
 
+  async reportPost(identity: AuthenticatedIdentity, postId: string, authorUserId: string, input: CreateUserReportDto): Promise<void> {
+    const reporter = await this.users.requireActiveByFirebaseUid(identity.firebaseUid);
+    if (reporter.id === authorUserId) throw new BadRequestException('Users cannot report their own posts');
+    await this.submit(reporter.id, ReportTargetType.POST, postId, input);
+  }
+
+  private async submit(reporterUserId: string, targetType: ReportTargetType, targetId: string, input: CreateUserReportDto): Promise<void> {
+    if (await this.reports.findActiveDuplicate(reporterUserId, targetType, targetId, input.reason)) return;
     const report = this.reports.create({
-      reporterUserId: reporter.id,
-      targetType: ReportTargetType.USER,
-      targetId: target.userId,
+      reporterUserId,
+      targetType,
+      targetId,
       reason: input.reason,
       description: input.description?.trim() || null,
       status: ReportStatus.PENDING,

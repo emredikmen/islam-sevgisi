@@ -28,6 +28,6 @@ import { ReportService } from './services/report.service';
   imports: [AuthModule, TypeOrmModule.forFeature([User, Profile, Device, Follow, UserBlock, Report])],
   controllers: [SessionController, MeController, UsersController],
   providers: [UserRepository, ProfileRepository, DeviceRepository, FollowRepository, UserBlockRepository, ReportRepository, UserService, ProfileService, DeviceService, BlockService, FollowService, ReportService, AccountService],
-  exports: [UserService, ProfileService, DeviceService, FollowService],
+  exports: [UserService, ProfileService, DeviceService, FollowService, BlockService, ReportService],
 })
 export class UserModule {}

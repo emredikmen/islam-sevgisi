@@ -26,6 +26,7 @@ const USERNAME_CONSTRAINTS = ['uq_profiles_username', 'uq_profiles_username_lowe
 export class ProfileService {
   constructor(private readonly profiles: ProfileRepository) {}
   findByUserId(userId: string): Promise<Profile | null> { return this.profiles.findByUserId(userId); }
+  findActiveByUsername(username: string): Promise<Profile | null> { return this.profiles.findActiveByUsername(username); }
 
   async upsert(userId: string, input: UpdateProfileDto): Promise<Profile> {
     const username = input.username.trim().toLowerCase();

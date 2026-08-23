@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 010-create-post-likes
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: post_likes
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, primaryKeyName: pk_post_likes, nullable: false } }
+              - column: { name: post_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: user_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint: { constraintName: fk_post_likes_post, baseTableName: post_likes, baseColumnNames: post_id, referencedTableName: posts, referencedColumnNames: id, onDelete: CASCADE }
+        - addForeignKeyConstraint: { constraintName: fk_post_likes_user, baseTableName: post_likes, baseColumnNames: user_id, referencedTableName: users, referencedColumnNames: id, onDelete: CASCADE }
+        - addUniqueConstraint: { tableName: post_likes, columnNames: user_id, post_id, constraintName: uq_post_likes_pair }
+        - createIndex:
+            tableName: post_likes
+            indexName: idx_post_likes_post
+            columns:
+              - column: { name: post_id }
+        - createIndex:
+            tableName: post_likes
+            indexName: idx_post_likes_user
+            columns:
+              - column: { name: user_id }

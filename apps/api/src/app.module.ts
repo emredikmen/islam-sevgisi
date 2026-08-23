@@ -6,6 +6,7 @@ import { environmentValidationSchema } from './config/environment.validation';
 import { HealthModule } from './common/health/health.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UserModule } from './modules/user/user.module';
+import { PostModule } from './modules/post/post.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { UserModule } from './modules/user/user.module';
     AuthModule,
     HealthModule,
     UserModule,
+    PostModule,
   ],
 })
 export class AppModule {}

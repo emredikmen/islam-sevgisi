@@ -7,9 +7,9 @@ import { Report } from '../entities/report.entity';
 @Injectable()
 export class ReportRepository {
   constructor(@InjectRepository(Report) private readonly repository: Repository<Report>) {}
-  findActiveDuplicate(reporterUserId: string, targetId: string, reason: ReportReason): Promise<Report | null> {
+  findActiveDuplicate(reporterUserId: string, targetType: ReportTargetType, targetId: string, reason: ReportReason): Promise<Report | null> {
     return this.repository.findOneBy({
-      reporterUserId, targetId, targetType: ReportTargetType.USER, reason,
+      reporterUserId, targetId, targetType, reason,
       status: In([ReportStatus.PENDING, ReportStatus.IN_REVIEW]),
     });
   }
