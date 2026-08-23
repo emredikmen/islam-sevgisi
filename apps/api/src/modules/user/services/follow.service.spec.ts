@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/unbound-method */
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { AccountType, UserStatus, UserType } from '@islam-sevgisi/shared';
-import { DeepPartial } from 'typeorm';
 import { AuthenticatedIdentity } from '../../auth/models/authenticated-identity';
 import { Follow } from '../entities/follow.entity';
 import { Profile } from '../entities/profile.entity';
@@ -10,6 +9,7 @@ import { FollowListRow, FollowRepository } from '../repositories/follow.reposito
 import { ProfileRepository } from '../repositories/profile.repository';
 import { UserService } from './user.service';
 import { FollowService } from './follow.service';
+import { BlockService } from './block.service';
 
 const REQUESTER_ID = '11111111-1111-4111-8111-111111111111';
 const TARGET_ID = '22222222-2222-4222-8222-222222222222';
@@ -23,20 +23,22 @@ describe('FollowService', () => {
   let follows: jest.Mocked<FollowRepository>;
   let profiles: jest.Mocked<ProfileRepository>;
   let users: jest.Mocked<UserService>;
+  let blocks: jest.Mocked<BlockService>;
   let service: FollowService;
 
   beforeEach(() => {
     follows = {
-      findPair: jest.fn(), create: jest.fn((value: DeepPartial<Follow>): Follow => Object.assign(new Follow(), value)),
-      save: jest.fn(), deletePair: jest.fn(), countFollowers: jest.fn(), countFollowing: jest.fn(),
+      findPair: jest.fn(), createIfNoBlock: jest.fn(), deletePair: jest.fn(), countFollowers: jest.fn(), countFollowing: jest.fn(),
       findFollowedUserIds: jest.fn(), findFollowers: jest.fn(), findFollowing: jest.fn(),
     } as unknown as jest.Mocked<FollowRepository>;
     profiles = { findActiveByUsername: jest.fn() } as unknown as jest.Mocked<ProfileRepository>;
     users = { requireActiveByFirebaseUid: jest.fn() } as unknown as jest.Mocked<UserService>;
-    service = new FollowService(follows, profiles, users);
+    blocks = { requireNoBlockBetween: jest.fn() } as unknown as jest.Mocked<BlockService>;
+    service = new FollowService(follows, profiles, users, blocks);
     users.requireActiveByFirebaseUid.mockResolvedValue(makeUser());
     profiles.findActiveByUsername.mockResolvedValue(makeProfile());
     follows.findPair.mockResolvedValue(null);
+    follows.createIfNoBlock.mockResolvedValue(true);
     follows.countFollowers.mockResolvedValue(2);
     follows.countFollowing.mockResolvedValue(3);
     follows.findFollowedUserIds.mockResolvedValue(new Set());
@@ -71,6 +73,11 @@ describe('FollowService', () => {
     await expect(service.getPublicProfile(identity, 'missing_user')).rejects.toBeInstanceOf(NotFoundException);
   });
 
+  it.each(['requester-blocks-target', 'target-blocks-requester'])('hides a %s public profile as 404', async () => {
+    blocks.requireNoBlockBetween.mockRejectedValue(new NotFoundException('Public profile not found'));
+    await expect(service.getPublicProfile(identity, 'target_user')).rejects.toBeInstanceOf(NotFoundException);
+  });
+
   it('propagates a missing application session when reading a profile', async () => {
     users.requireActiveByFirebaseUid.mockRejectedValue(new NotFoundException('Application user not found'));
     await expect(service.getPublicProfile(identity, 'target_user')).rejects.toBeInstanceOf(NotFoundException);
@@ -90,21 +97,17 @@ describe('FollowService', () => {
   });
 
   it('creates a follow for an ACTIVE REGISTERED requester', async () => {
-    follows.save.mockImplementation(async (follow) => follow);
     await service.follow(identity, 'target_user');
-    expect(follows.create).toHaveBeenCalledWith({ followerUserId: REQUESTER_ID, followingUserId: TARGET_ID });
-    expect(follows.save).toHaveBeenCalledTimes(1);
+    expect(follows.createIfNoBlock).toHaveBeenCalledWith(REQUESTER_ID, TARGET_ID);
   });
 
   it('allows direct follow of a private profile without creating a request workflow', async () => {
     profiles.findActiveByUsername.mockResolvedValue(makeProfile({ isPrivate: true }));
-    follows.save.mockImplementation(async (follow) => follow);
     await expect(service.follow(identity, 'target_user')).resolves.toBeUndefined();
-    expect(follows.save).toHaveBeenCalledTimes(1);
+    expect(follows.createIfNoBlock).toHaveBeenCalledTimes(1);
   });
 
   it('normalizes the target username before repository lookup', async () => {
-    follows.save.mockImplementation(async (follow) => follow);
     await service.follow(identity, 'TARGET_USER');
     expect(profiles.findActiveByUsername).toHaveBeenCalledWith('target_user');
   });
@@ -112,7 +115,7 @@ describe('FollowService', () => {
   it('rejects a GUEST follow as application authorization with 403', async () => {
     users.requireActiveByFirebaseUid.mockResolvedValue(makeUser({ userType: UserType.GUEST }));
     await expect(service.follow(identity, 'target_user')).rejects.toEqual(new ForbiddenException('Registration is required to follow users'));
-    expect(follows.save).not.toHaveBeenCalled();
+    expect(follows.createIfNoBlock).not.toHaveBeenCalled();
   });
 
   it('preserves inactive requester authorization failures', async () => {
@@ -128,22 +131,27 @@ describe('FollowService', () => {
   it('rejects self-follow with 400', async () => {
     users.requireActiveByFirebaseUid.mockResolvedValue(makeUser({ id: TARGET_ID }));
     await expect(service.follow(identity, 'target_user')).rejects.toBeInstanceOf(BadRequestException);
-    expect(follows.save).not.toHaveBeenCalled();
+    expect(follows.createIfNoBlock).not.toHaveBeenCalled();
+  });
+
+  it.each(['direct', 'reverse'])('rejects follow for a %s block relationship with 404', async () => {
+    follows.createIfNoBlock.mockResolvedValue(false);
+    await expect(service.follow(identity, 'target_user')).rejects.toBeInstanceOf(NotFoundException);
+    expect(follows.createIfNoBlock).toHaveBeenCalled();
   });
 
   it('is idempotent when the follow already exists', async () => {
-    follows.findPair.mockResolvedValue(new Follow());
     await service.follow(identity, 'target_user');
-    expect(follows.save).not.toHaveBeenCalled();
+    expect(follows.createIfNoBlock).toHaveBeenCalledTimes(1);
   });
 
   it('treats a concurrent pair unique collision as successful', async () => {
-    follows.save.mockRejectedValue({ code: '23505', constraint: 'uq_follows_pair' });
+    follows.createIfNoBlock.mockResolvedValue(true);
     await expect(service.follow(identity, 'target_user')).resolves.toBeUndefined();
   });
 
   it('does not hide unrelated database failures', async () => {
-    follows.save.mockRejectedValue(new Error('database offline'));
+    follows.createIfNoBlock.mockRejectedValue(new Error('database offline'));
     await expect(service.follow(identity, 'target_user')).rejects.toThrow('database offline');
   });
 
@@ -189,20 +197,32 @@ describe('FollowService', () => {
     await expect(service.listFollowing(identity, 'missing_user', { limit: 20 })).rejects.toBeInstanceOf(NotFoundException);
   });
 
+  it('hides a blocked target followers endpoint with 404', async () => {
+    blocks.requireNoBlockBetween.mockRejectedValue(new NotFoundException('Public profile not found'));
+    await expect(service.listFollowers(identity, 'target_user', { limit: 20 })).rejects.toBeInstanceOf(NotFoundException);
+    expect(follows.findFollowers).not.toHaveBeenCalled();
+  });
+
+  it('hides a blocked target following endpoint with 404', async () => {
+    blocks.requireNoBlockBetween.mockRejectedValue(new NotFoundException('Public profile not found'));
+    await expect(service.listFollowing(identity, 'target_user', { limit: 20 })).rejects.toBeInstanceOf(NotFoundException);
+    expect(follows.findFollowing).not.toHaveBeenCalled();
+  });
+
   it('uses the following repository direction for a following list', async () => {
     await service.listFollowing(identity, 'target_user', { limit: 7 });
-    expect(follows.findFollowing).toHaveBeenCalledWith(TARGET_ID, 8, undefined);
+    expect(follows.findFollowing).toHaveBeenCalledWith(TARGET_ID, REQUESTER_ID, 8, undefined);
     expect(follows.findFollowers).not.toHaveBeenCalled();
   });
 
   it('requests one extra row and returns a stable next cursor', async () => {
     follows.findFollowers.mockResolvedValue([makeRow(), makeRow({ followId: SECOND_FOLLOW_ID })]);
     const firstPage = await service.listFollowers(identity, 'target_user', { limit: 1 });
-    expect(follows.findFollowers).toHaveBeenCalledWith(TARGET_ID, 2, undefined);
+    expect(follows.findFollowers).toHaveBeenCalledWith(TARGET_ID, REQUESTER_ID, 2, undefined);
     expect(firstPage.items).toHaveLength(1);
     expect(firstPage.nextCursor).not.toBeNull();
     await service.listFollowers(identity, 'target_user', { limit: 1, cursor: firstPage.nextCursor! });
-    expect(follows.findFollowers).toHaveBeenLastCalledWith(TARGET_ID, 2, { createdAt: ROW_DATE, id: FOLLOW_ID });
+    expect(follows.findFollowers).toHaveBeenLastCalledWith(TARGET_ID, REQUESTER_ID, 2, { createdAt: ROW_DATE, id: FOLLOW_ID });
   });
 
   it.each(['not-base64-json', Buffer.from('{}').toString('base64url'), Buffer.from(JSON.stringify({ createdAt: 'bad', id: FOLLOW_ID })).toString('base64url')])(

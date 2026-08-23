@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DeepPartial, Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { AccountType, UserStatus } from '@islam-sevgisi/shared';
 import { Follow } from '../entities/follow.entity';
+import { UserBlock } from '../entities/user-block.entity';
+import { User } from '../entities/user.entity';
 
 export interface FollowListRow {
   followId: string;
@@ -21,14 +23,34 @@ export interface FollowCursorBoundary {
 
 @Injectable()
 export class FollowRepository {
-  constructor(@InjectRepository(Follow) private readonly repository: Repository<Follow>) {}
+  constructor(
+    @InjectRepository(Follow) private readonly repository: Repository<Follow>,
+    private readonly dataSource: DataSource,
+  ) {}
+
+  async createIfNoBlock(followerUserId: string, followingUserId: string): Promise<boolean> {
+    return this.dataSource.transaction(async (manager) => {
+      await manager.getRepository(User).createQueryBuilder('user')
+        .setLock('pessimistic_write')
+        .where('user.id IN (:...userIds)', { userIds: [followerUserId, followingUserId].sort() })
+        .orderBy('user.id', 'ASC')
+        .getMany();
+      const hasBlock = await manager.getRepository(UserBlock).createQueryBuilder('block')
+        .where('(block.blocker_user_id = :followerUserId AND block.blocked_user_id = :followingUserId)')
+        .orWhere('(block.blocker_user_id = :followingUserId AND block.blocked_user_id = :followerUserId)')
+        .setParameters({ followerUserId, followingUserId })
+        .getExists();
+      if (hasBlock) return false;
+      await manager.getRepository(Follow).createQueryBuilder()
+        .insert().into(Follow).values({ followerUserId, followingUserId }).orIgnore().execute();
+      return true;
+    });
+  }
 
   findPair(followerUserId: string, followingUserId: string): Promise<Follow | null> {
     return this.repository.findOneBy({ followerUserId, followingUserId });
   }
 
-  create(input: DeepPartial<Follow>): Follow { return this.repository.create(input); }
-  save(follow: Follow): Promise<Follow> { return this.repository.save(follow); }
   async deletePair(followerUserId: string, followingUserId: string): Promise<void> {
     await this.repository.delete({ followerUserId, followingUserId });
   }
@@ -47,17 +69,18 @@ export class FollowRepository {
     return new Set(rows.map((row) => row.userId));
   }
 
-  findFollowers(userId: string, limit: number, cursor?: FollowCursorBoundary): Promise<FollowListRow[]> {
-    return this.findList('followers', userId, limit, cursor);
+  findFollowers(userId: string, requesterUserId: string, limit: number, cursor?: FollowCursorBoundary): Promise<FollowListRow[]> {
+    return this.findList('followers', userId, requesterUserId, limit, cursor);
   }
 
-  findFollowing(userId: string, limit: number, cursor?: FollowCursorBoundary): Promise<FollowListRow[]> {
-    return this.findList('following', userId, limit, cursor);
+  findFollowing(userId: string, requesterUserId: string, limit: number, cursor?: FollowCursorBoundary): Promise<FollowListRow[]> {
+    return this.findList('following', userId, requesterUserId, limit, cursor);
   }
 
   private async findList(
     direction: 'followers' | 'following',
     userId: string,
+    requesterUserId: string,
     limit: number,
     cursor?: FollowCursorBoundary,
   ): Promise<FollowListRow[]> {
@@ -77,6 +100,11 @@ export class FollowRepository {
       .where(`${ownerColumn} = :userId`, { userId })
       .andWhere('listedUser.status = :status', { status: UserStatus.ACTIVE })
       .andWhere('listedUser.deleted_at IS NULL')
+      .andWhere(`NOT EXISTS (
+        SELECT 1 FROM user_blocks blocked_relation
+        WHERE (blocked_relation.blocker_user_id = :requesterUserId AND blocked_relation.blocked_user_id = listedUser.id)
+           OR (blocked_relation.blocker_user_id = listedUser.id AND blocked_relation.blocked_user_id = :requesterUserId)
+      )`, { requesterUserId })
       .orderBy('follow.created_at', 'DESC')
       .addOrderBy('follow.id', 'DESC')
       .take(limit);

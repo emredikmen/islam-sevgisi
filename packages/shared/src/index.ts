@@ -20,3 +20,26 @@ export enum DevicePlatform {
   ANDROID = 'ANDROID',
   WEB = 'WEB',
 }
+
+export enum ReportTargetType {
+  USER = 'USER',
+  POST = 'POST',
+  COMMENT = 'COMMENT',
+}
+
+export enum ReportReason {
+  SPAM = 'SPAM',
+  HARASSMENT = 'HARASSMENT',
+  HATE = 'HATE',
+  FALSE_RELIGIOUS_INFORMATION = 'FALSE_RELIGIOUS_INFORMATION',
+  SEXUAL_CONTENT = 'SEXUAL_CONTENT',
+  VIOLENCE = 'VIOLENCE',
+  OTHER = 'OTHER',
+}
+
+export enum ReportStatus {
+  PENDING = 'PENDING',
+  IN_REVIEW = 'IN_REVIEW',
+  RESOLVED = 'RESOLVED',
+  REJECTED = 'REJECTED',
+}

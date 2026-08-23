@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-create-user-blocks
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: user_blocks
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, primaryKeyName: pk_user_blocks, nullable: false } }
+              - column: { name: blocker_user_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: blocked_user_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint: { constraintName: fk_user_blocks_blocker, baseTableName: user_blocks, baseColumnNames: blocker_user_id, referencedTableName: users, referencedColumnNames: id, onDelete: CASCADE }
+        - addForeignKeyConstraint: { constraintName: fk_user_blocks_blocked, baseTableName: user_blocks, baseColumnNames: blocked_user_id, referencedTableName: users, referencedColumnNames: id, onDelete: CASCADE }
+        - addUniqueConstraint: { tableName: user_blocks, columnNames: blocker_user_id, blocked_user_id, constraintName: uq_user_blocks_pair }
+        - sql:
+            sql: ALTER TABLE user_blocks ADD CONSTRAINT ck_user_blocks_not_self CHECK (blocker_user_id <> blocked_user_id)
+        - createIndex:
+            tableName: user_blocks
+            indexName: idx_user_blocks_blocker
+            columns:
+              - column: { name: blocker_user_id }
+        - createIndex:
+            tableName: user_blocks
+            indexName: idx_user_blocks_blocked
+            columns:
+              - column: { name: blocked_user_id }

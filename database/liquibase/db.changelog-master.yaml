@@ -14,3 +14,9 @@ databaseChangeLog:
   - include:
       file: changelog/005-add-case-insensitive-username-index.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changelog/006-create-user-blocks.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changelog/007-create-reports.yaml
+      relativeToChangelogFile: true
