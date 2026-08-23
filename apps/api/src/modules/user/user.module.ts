@@ -1,5 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthModule } from '../auth/auth.module';
+import { MeController } from './controllers/me.controller';
+import { SessionController } from './controllers/session.controller';
 import { Device } from './entities/device.entity';
 import { Follow } from './entities/follow.entity';
 import { Profile } from './entities/profile.entity';
@@ -12,10 +15,12 @@ import { DeviceService } from './services/device.service';
 import { FollowService } from './services/follow.service';
 import { ProfileService } from './services/profile.service';
 import { UserService } from './services/user.service';
+import { AccountService } from './services/account.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Profile, Device, Follow])],
-  providers: [UserRepository, ProfileRepository, DeviceRepository, FollowRepository, UserService, ProfileService, DeviceService, FollowService],
+  imports: [AuthModule, TypeOrmModule.forFeature([User, Profile, Device, Follow])],
+  controllers: [SessionController, MeController],
+  providers: [UserRepository, ProfileRepository, DeviceRepository, FollowRepository, UserService, ProfileService, DeviceService, FollowService, AccountService],
   exports: [UserService, ProfileService, DeviceService, FollowService],
 })
 export class UserModule {}

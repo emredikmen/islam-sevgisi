@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-add-case-insensitive-username-index
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: CREATE UNIQUE INDEX uq_profiles_username_lower ON profiles (lower(username))
+      rollback:
+        - sql:
+            sql: DROP INDEX uq_profiles_username_lower

@@ -11,3 +11,6 @@ databaseChangeLog:
   - include:
       file: changelog/004-create-follows.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changelog/005-add-case-insensitive-username-index.yaml
+      relativeToChangelogFile: true
