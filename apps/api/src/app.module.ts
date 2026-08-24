@@ -14,6 +14,7 @@ import { PrayerModule } from './modules/prayer/prayer.module';
 import { HadithModule } from './modules/hadith/hadith.module';
 import { NotificationModule } from './modules/notification/notification.module';
 import { SearchModule } from './modules/search/search.module';
+import { ModerationModule } from './modules/moderation/moderation.module';
 
 @Module({
   imports: [
@@ -47,6 +48,7 @@ import { SearchModule } from './modules/search/search.module';
     HadithModule,
     NotificationModule,
     SearchModule,
+    ModerationModule,
   ],
 })
 export class AppModule {}

@@ -24,6 +24,8 @@ export class Report {
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
   @Column({ name: 'reviewed_at', type: 'timestamptz', nullable: true }) reviewedAt!: Date | null;
   @Column({ name: 'reviewed_by_user_id', type: 'uuid', nullable: true }) reviewedByUserId!: string | null;
+  @Column({ name: 'assigned_moderator_user_id', type: 'uuid', nullable: true }) assignedModeratorUserId!: string | null;
+  @Column({ name: 'resolution_note', type: 'varchar', length: 2000, nullable: true }) resolutionNote!: string | null;
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'reporter_user_id' }) reporterUser!: User;
   @ManyToOne(() => User, { onDelete: 'SET NULL', nullable: true })

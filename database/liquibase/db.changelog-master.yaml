@@ -71,3 +71,6 @@ databaseChangeLog:
   - include: { file: changelog/044-create-notification-preferences.yaml, relativeToChangelogFile: true }
   - include: { file: changelog/045-create-dhikr-reminders.yaml, relativeToChangelogFile: true }
   - include: { file: changelog/046-enable-search-indexes.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/047-create-user-roles.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/048-extend-reports-for-moderation.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/049-create-moderation-audit-logs.yaml, relativeToChangelogFile: true }

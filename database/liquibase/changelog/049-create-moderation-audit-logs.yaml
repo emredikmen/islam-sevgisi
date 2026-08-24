@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: 049-create-moderation-audit-logs
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE moderation_audit_logs (
+                id uuid DEFAULT gen_random_uuid() CONSTRAINT pk_moderation_audit_logs PRIMARY KEY,
+                actor_user_id uuid NOT NULL,
+                action varchar(40) NOT NULL,
+                target_type varchar(20) NOT NULL,
+                target_id uuid NOT NULL,
+                report_id uuid,
+                metadata jsonb,
+                created_at timestamptz NOT NULL DEFAULT now(),
+                CONSTRAINT fk_moderation_audit_actor FOREIGN KEY (actor_user_id) REFERENCES users(id),
+                CONSTRAINT fk_moderation_audit_report FOREIGN KEY (report_id) REFERENCES reports(id) ON DELETE SET NULL,
+                CONSTRAINT ck_moderation_audit_action CHECK (action IN ('REPORT_CLAIMED','REPORT_RELEASED','REPORT_RESOLVED','REPORT_REJECTED','POST_REMOVED','POST_RESTORED','USER_SUSPENDED','USER_REACTIVATED')),
+                CONSTRAINT ck_moderation_audit_target_type CHECK (target_type IN ('REPORT','POST','USER'))
+              );
+              CREATE INDEX idx_moderation_audit_created ON moderation_audit_logs(created_at DESC, id DESC);
+              CREATE INDEX idx_moderation_audit_actor_created ON moderation_audit_logs(actor_user_id, created_at DESC, id DESC);

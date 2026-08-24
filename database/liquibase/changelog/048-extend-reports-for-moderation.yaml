@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 048-extend-reports-for-moderation
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE reports ADD COLUMN assigned_moderator_user_id uuid;
+              ALTER TABLE reports ADD COLUMN resolution_note varchar(2000);
+              ALTER TABLE reports ADD CONSTRAINT fk_reports_assigned_moderator FOREIGN KEY (assigned_moderator_user_id) REFERENCES users(id) ON DELETE SET NULL;
+              ALTER TABLE reports ADD CONSTRAINT ck_reports_moderation_state CHECK (
+                (status='PENDING' AND assigned_moderator_user_id IS NULL AND reviewed_by_user_id IS NULL AND reviewed_at IS NULL)
+                OR (status='IN_REVIEW' AND assigned_moderator_user_id IS NOT NULL AND reviewed_by_user_id IS NULL AND reviewed_at IS NULL)
+                OR (status IN ('RESOLVED','REJECTED') AND reviewed_by_user_id IS NOT NULL AND reviewed_at IS NOT NULL)
+              );
+              CREATE INDEX idx_reports_status_created ON reports(status, created_at, id);
+              CREATE INDEX idx_reports_assigned_status ON reports(assigned_moderator_user_id, status);
