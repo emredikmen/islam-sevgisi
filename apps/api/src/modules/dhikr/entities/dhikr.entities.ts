@@ -26,6 +26,7 @@ export class DhikrSource {
 @Index('idx_dhikrs_owner_status', ['ownerUserId', 'status'])
 export class Dhikr {
   @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ type: 'varchar', nullable: true, unique: true }) code!: string | null;
   @Column({ type: 'varchar' }) kind!: DhikrKind;
   @Column({ name: 'owner_user_id', type: 'uuid', nullable: true }) ownerUserId!: string | null;
   @ManyToOne(() => User) @JoinColumn({ name: 'owner_user_id' }) owner!: User | null;

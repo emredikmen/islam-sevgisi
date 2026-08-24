@@ -1,0 +1,38 @@
+{
+  "version": "core-v1",
+  "sources": [
+    {
+      "code": "muslim-591-after-prayer-istighfar",
+      "sourceType": "HADITH",
+      "name": "Sahih Muslim",
+      "reference": "Müslim, Mesâcid, 135 [591]",
+      "author": null,
+      "publisher": null,
+      "sourceUrl": "https://kurul.diyanet.gov.tr/tr/fetva/namazlardan-sonra-tesbihat-nasil-yapilir/0193c42d-56d7-7df9-8636-ceba3a7927e6",
+      "licenseName": null,
+      "licenseUrl": null,
+      "attributionText": "Bu referans T.C. Diyanet İşleri Başkanlığı Din İşleri Yüksek Kurulu kaynağı üzerinden doğrulanmıştır.",
+      "version": null
+    },
+    {
+      "code": "muslim-597-after-prayer-tasbihat",
+      "sourceType": "HADITH",
+      "name": "Sahih Muslim",
+      "reference": "Müslim, Mesâcid, 146 [597]",
+      "author": null,
+      "publisher": null,
+      "sourceUrl": "https://kurul.diyanet.gov.tr/tr/fetva/namazlardan-sonra-tesbihat-nasil-yapilir/0193c42d-56d7-7df9-8636-ceba3a7927e6",
+      "licenseName": null,
+      "licenseUrl": null,
+      "attributionText": "Bu referans T.C. Diyanet İşleri Başkanlığı Din İşleri Yüksek Kurulu kaynağı üzerinden doğrulanmıştır.",
+      "version": null
+    }
+  ],
+  "dhikrs": [
+    { "code": "astaghfirullah", "kind": "PREDEFINED", "title": "Estağfirullah", "arabicText": "أَسْتَغْفِرُ اللَّهَ", "transliteration": "Estağfirullah", "meaningTr": null, "sourceCode": "muslim-591-after-prayer-istighfar" },
+    { "code": "subhanallah", "kind": "PREDEFINED", "title": "Sübhânallah", "arabicText": "سُبْحَانَ اللَّهِ", "transliteration": "Sübhânallah", "meaningTr": null, "sourceCode": "muslim-597-after-prayer-tasbihat" },
+    { "code": "alhamdulillah", "kind": "PREDEFINED", "title": "Elhamdülillah", "arabicText": "الْحَمْدُ لِلَّهِ", "transliteration": "Elhamdülillah", "meaningTr": null, "sourceCode": "muslim-597-after-prayer-tasbihat" },
+    { "code": "allahu-akbar", "kind": "PREDEFINED", "title": "Allahu ekber", "arabicText": "اللَّهُ أَكْبَرُ", "transliteration": "Allahu ekber", "meaningTr": null, "sourceCode": "muslim-597-after-prayer-tasbihat" },
+    { "code": "tahlil-after-prayer", "kind": "PREDEFINED", "title": "Lâ ilâhe illallah", "arabicText": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", "transliteration": "Lâ ilâhe illallâhu vahdehû lâ şerîke leh. Lehü'l-mülkü ve lehü'l-hamdü ve hüve alâ külli şey'in kadîr.", "meaningTr": null, "sourceCode": "muslim-597-after-prayer-tasbihat" }
+  ]
+}

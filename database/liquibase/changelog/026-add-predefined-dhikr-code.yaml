@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 026-add-predefined-dhikr-code
+      author: islam-sevgisi
+      changes:
+        - addColumn:
+            tableName: dhikrs
+            columns:
+              - column: { name: code, type: varchar(100) }
+        - addUniqueConstraint: { tableName: dhikrs, columnNames: code, constraintName: uq_dhikrs_code }
+        - sql:
+            sql: "ALTER TABLE dhikrs DROP CONSTRAINT ck_dhikrs_ownership, ADD CONSTRAINT ck_dhikrs_ownership CHECK ((kind = 'PREDEFINED' AND owner_user_id IS NULL AND source_id IS NOT NULL AND code IS NOT NULL) OR (kind = 'CUSTOM' AND owner_user_id IS NOT NULL AND source_id IS NULL AND code IS NULL)), ADD CONSTRAINT ck_dhikrs_code CHECK (code IS NULL OR code ~ '^[a-z0-9]+(-[a-z0-9]+)*$')"

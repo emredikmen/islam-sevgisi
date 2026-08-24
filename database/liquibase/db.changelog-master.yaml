@@ -50,3 +50,4 @@ databaseChangeLog:
   - include: { file: changelog/023-create-dhikr-goals.yaml, relativeToChangelogFile: true }
   - include: { file: changelog/024-create-dhikr-progress.yaml, relativeToChangelogFile: true }
   - include: { file: changelog/025-create-dhikr-count-operations.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/026-add-predefined-dhikr-code.yaml, relativeToChangelogFile: true }

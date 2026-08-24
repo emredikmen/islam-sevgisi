@@ -12,7 +12,9 @@ Implemented:
 - personalized predefined-plus-owned-custom listing without N+1 queries;
 - predefined religious-content source/provenance model.
 
-Predefined religious content: **NOT IMPORTED / SOURCE REVIEW PENDING**. The production database is intentionally not seeded with unreviewed dhikr, hadith, dua, or attribution data. Custom entries are private user-generated content and are explicitly returned as `CUSTOM`.
+Predefined dataset: **CORE V1 IMPORTED**. It contains five reviewed short dhikr formulas, with bibliographic provenance based on Müslim 591, Müslim 597, and official corroboration from the T.C. Diyanet İşleri Başkanlığı Din İşleri Yüksek Kurulu. Meaning/translation is **NOT INCLUDED**. Additional predefined content **REQUIRES REVIEW**. Custom entries remain private user-generated content and are explicitly returned as `CUSTOM`.
+
+Recommended counts are **not** modeled as a property of a dhikr. The existing goal is a personal target, not a religious recommendation. Counts and context require a future Dhikr Routine/Preset model with ordered items and separate provenance.
 
 Counter operations use `(user_id, operation_id)` uniqueness. An exact retry is a no-op success; reusing the ID with another dhikr or increment is an integrity conflict. Reset changes only the manually controlled current counter. It never decreases lifetime count, and reaching a target never resets automatically.
 
