@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 035-create-hadith-translation-sources
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE hadith_translation_sources (
+                id uuid DEFAULT gen_random_uuid() CONSTRAINT pk_hadith_translation_sources PRIMARY KEY,
+                code varchar(100) NOT NULL CONSTRAINT uq_hadith_translation_sources_code UNIQUE,
+                name varchar(255) NOT NULL, translator varchar(255), language_code varchar(35) NOT NULL,
+                publisher varchar(255), source_url varchar(1000), license_name varchar(255), license_url varchar(1000),
+                version varchar(100), attribution_text text, is_active boolean NOT NULL DEFAULT true,
+                is_default boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+                CONSTRAINT ck_hadith_translation_sources_code CHECK (code ~ '^[a-z0-9]+([._-][a-z0-9]+)*$'),
+                CONSTRAINT ck_hadith_translation_sources_language CHECK (language_code ~ '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$')
+              );
+              CREATE INDEX idx_hadith_translation_sources_active ON hadith_translation_sources(is_active, is_default, language_code);

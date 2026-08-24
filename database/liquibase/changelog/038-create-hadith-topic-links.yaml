@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 038-create-hadith-topic-links
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE hadith_topic_links (
+                hadith_id uuid NOT NULL, topic_id uuid NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
+                CONSTRAINT pk_hadith_topic_links PRIMARY KEY (hadith_id, topic_id),
+                CONSTRAINT fk_hadith_topic_links_hadith FOREIGN KEY (hadith_id) REFERENCES hadiths(id),
+                CONSTRAINT fk_hadith_topic_links_topic FOREIGN KEY (topic_id) REFERENCES hadith_topics(id)
+              );
+              CREATE INDEX idx_hadith_topic_links_topic_hadith ON hadith_topic_links(topic_id, hadith_id);

@@ -11,6 +11,7 @@ import { MediaModule } from './modules/media/media.module';
 import { QuranModule } from './modules/quran/quran.module';
 import { DhikrModule } from './modules/dhikr/dhikr.module';
 import { PrayerModule } from './modules/prayer/prayer.module';
+import { HadithModule } from './modules/hadith/hadith.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { PrayerModule } from './modules/prayer/prayer.module';
     QuranModule,
     DhikrModule,
     PrayerModule,
+    HadithModule,
   ],
 })
 export class AppModule {}

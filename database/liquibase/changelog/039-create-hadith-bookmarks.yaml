@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 039-create-hadith-bookmarks
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE hadith_bookmarks (
+                id uuid DEFAULT gen_random_uuid() CONSTRAINT pk_hadith_bookmarks PRIMARY KEY,
+                user_id uuid NOT NULL, hadith_id uuid NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
+                CONSTRAINT fk_hadith_bookmarks_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+                CONSTRAINT fk_hadith_bookmarks_hadith FOREIGN KEY (hadith_id) REFERENCES hadiths(id),
+                CONSTRAINT uq_hadith_bookmarks_user_hadith UNIQUE (user_id, hadith_id)
+              );
+              CREATE INDEX idx_hadith_bookmarks_user_created ON hadith_bookmarks(user_id, created_at DESC, id DESC);
+              CREATE INDEX idx_hadith_bookmarks_hadith ON hadith_bookmarks(hadith_id);

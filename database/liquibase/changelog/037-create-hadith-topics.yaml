@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 037-create-hadith-topics
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE hadith_topics (
+                id uuid DEFAULT gen_random_uuid() CONSTRAINT pk_hadith_topics PRIMARY KEY,
+                code varchar(100) NOT NULL CONSTRAINT uq_hadith_topics_code UNIQUE,
+                name varchar(255) NOT NULL, status varchar(20) NOT NULL, sort_order integer,
+                created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+                CONSTRAINT ck_hadith_topics_code CHECK (code ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+                CONSTRAINT ck_hadith_topics_status CHECK (status IN ('ACTIVE','INACTIVE')),
+                CONSTRAINT ck_hadith_topics_sort CHECK (sort_order IS NULL OR sort_order > 0)
+              );
+              CREATE INDEX idx_hadith_topics_active_sort ON hadith_topics(status, sort_order, code);

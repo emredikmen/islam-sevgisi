@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 032-create-hadith-original-sources
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE hadith_original_sources (
+                id uuid DEFAULT gen_random_uuid() CONSTRAINT pk_hadith_original_sources PRIMARY KEY,
+                code varchar(100) NOT NULL CONSTRAINT uq_hadith_original_sources_code UNIQUE,
+                name varchar(255) NOT NULL, publisher varchar(255), source_url varchar(1000),
+                license_name varchar(255), license_url varchar(1000), version varchar(100), attribution_text text,
+                is_active boolean NOT NULL DEFAULT true, is_default boolean NOT NULL DEFAULT false,
+                created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+                CONSTRAINT ck_hadith_original_sources_code CHECK (code ~ '^[a-z0-9]+([._-][a-z0-9]+)*$')
+              );
+              CREATE INDEX idx_hadith_original_sources_active ON hadith_original_sources(is_active, is_default);

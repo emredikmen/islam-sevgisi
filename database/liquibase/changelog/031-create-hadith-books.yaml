@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 031-create-hadith-books
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE hadith_books (
+                id uuid DEFAULT gen_random_uuid() CONSTRAINT pk_hadith_books PRIMARY KEY,
+                collection_id uuid NOT NULL, code varchar(100) NOT NULL, book_number varchar(100),
+                title varchar(255) NOT NULL, sort_order integer NOT NULL,
+                created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+                CONSTRAINT fk_hadith_books_collection FOREIGN KEY (collection_id) REFERENCES hadith_collections(id),
+                CONSTRAINT uq_hadith_books_collection_code UNIQUE (collection_id, code),
+                CONSTRAINT uq_hadith_books_collection_sort UNIQUE (collection_id, sort_order),
+                CONSTRAINT ck_hadith_books_code CHECK (code ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+                CONSTRAINT ck_hadith_books_sort CHECK (sort_order > 0)
+              );
+              CREATE INDEX idx_hadith_books_collection_sort ON hadith_books(collection_id, sort_order);

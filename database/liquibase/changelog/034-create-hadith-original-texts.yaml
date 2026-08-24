@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 034-create-hadith-original-texts
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE hadith_original_texts (
+                id uuid DEFAULT gen_random_uuid() CONSTRAINT pk_hadith_original_texts PRIMARY KEY,
+                hadith_id uuid NOT NULL, source_id uuid NOT NULL, text text NOT NULL,
+                created_at timestamptz NOT NULL DEFAULT now(),
+                CONSTRAINT fk_hadith_original_texts_hadith FOREIGN KEY (hadith_id) REFERENCES hadiths(id),
+                CONSTRAINT fk_hadith_original_texts_source FOREIGN KEY (source_id) REFERENCES hadith_original_sources(id),
+                CONSTRAINT uq_hadith_original_texts_hadith_source UNIQUE (hadith_id, source_id),
+                CONSTRAINT ck_hadith_original_texts_text CHECK (length(btrim(text)) > 0)
+              );
+              CREATE INDEX idx_hadith_original_texts_source ON hadith_original_texts(source_id);

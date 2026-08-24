@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 030-create-hadith-collections
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE hadith_collections (
+                id uuid DEFAULT gen_random_uuid() CONSTRAINT pk_hadith_collections PRIMARY KEY,
+                code varchar(100) NOT NULL CONSTRAINT uq_hadith_collections_code UNIQUE,
+                name varchar(255) NOT NULL,
+                compiler varchar(255), description text,
+                status varchar(20) NOT NULL,
+                created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+                CONSTRAINT ck_hadith_collections_code CHECK (code ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+                CONSTRAINT ck_hadith_collections_status CHECK (status IN ('ACTIVE','INACTIVE'))
+              );
+              CREATE INDEX idx_hadith_collections_status_code ON hadith_collections(status, code);

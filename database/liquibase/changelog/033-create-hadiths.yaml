@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: 033-create-hadiths
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE hadiths (
+                id uuid DEFAULT gen_random_uuid() CONSTRAINT pk_hadiths PRIMARY KEY,
+                collection_id uuid NOT NULL, book_id uuid,
+                reference_key varchar(100) NOT NULL, display_reference varchar(255) NOT NULL,
+                collection_sequence integer NOT NULL, status varchar(20) NOT NULL,
+                created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+                CONSTRAINT fk_hadiths_collection FOREIGN KEY (collection_id) REFERENCES hadith_collections(id),
+                CONSTRAINT fk_hadiths_book FOREIGN KEY (book_id) REFERENCES hadith_books(id),
+                CONSTRAINT uq_hadiths_collection_reference UNIQUE (collection_id, reference_key),
+                CONSTRAINT uq_hadiths_collection_sequence UNIQUE (collection_id, collection_sequence),
+                CONSTRAINT ck_hadiths_reference_key CHECK (reference_key ~ '^[A-Za-z0-9][A-Za-z0-9._~-]*$'),
+                CONSTRAINT ck_hadiths_sequence CHECK (collection_sequence > 0),
+                CONSTRAINT ck_hadiths_status CHECK (status IN ('ACTIVE','INACTIVE','REMOVED'))
+              );
+              CREATE INDEX idx_hadiths_collection_status_sequence ON hadiths(collection_id, status, collection_sequence, id);
+              CREATE INDEX idx_hadiths_book ON hadiths(book_id);

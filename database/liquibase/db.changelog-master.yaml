@@ -54,3 +54,13 @@ databaseChangeLog:
   - include: { file: changelog/027-create-dhikr-routines.yaml, relativeToChangelogFile: true }
   - include: { file: changelog/028-create-dhikr-routine-items.yaml, relativeToChangelogFile: true }
   - include: { file: changelog/029-fix-dhikr-routine-item-position-constraint.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/030-create-hadith-collections.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/031-create-hadith-books.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/032-create-hadith-original-sources.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/033-create-hadiths.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/034-create-hadith-original-texts.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/035-create-hadith-translation-sources.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/036-create-hadith-translations.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/037-create-hadith-topics.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/038-create-hadith-topic-links.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/039-create-hadith-bookmarks.yaml, relativeToChangelogFile: true }
