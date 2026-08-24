@@ -24,4 +24,11 @@ export const environmentValidationSchema = Joi.object({
   MEDIA_UPLOAD_SESSION_TTL_MINUTES: Joi.number().integer().min(5).max(1440).default(60),
   MEDIA_MAX_IMAGE_BYTES: Joi.number().integer().positive().default(10485760),
   MEDIA_MAX_VIDEO_BYTES: Joi.number().integer().positive().default(104857600),
+  PRAYER_TIMES_PROVIDER: Joi.string().valid('diyanet').default('diyanet'),
+  DIYANET_PRAYER_TIMES_ENABLED: Joi.boolean().truthy('true').falsy('false').default(false),
+  DIYANET_PRAYER_TIMES_BASE_URL: Joi.string().uri().trim().default('https://awqatsalah.diyanet.gov.tr/'),
+  DIYANET_PRAYER_TIMES_USERNAME: Joi.string().trim().empty('').when('DIYANET_PRAYER_TIMES_ENABLED', { is: true, then: Joi.required(), otherwise: Joi.optional() }),
+  DIYANET_PRAYER_TIMES_PASSWORD: Joi.string().trim().empty('').when('DIYANET_PRAYER_TIMES_ENABLED', { is: true, then: Joi.required(), otherwise: Joi.optional() }),
+  PRAYER_TIMES_CACHE_TTL_SECONDS: Joi.number().integer().min(1).max(86400).default(3600),
+  PRAYER_TIMES_CACHE_MAX_ENTRIES: Joi.number().integer().min(1).max(10000).default(1000),
 });

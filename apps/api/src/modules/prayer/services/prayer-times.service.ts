@@ -1,0 +1,22 @@
+import { BadGatewayException, BadRequestException, Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { AuthenticatedIdentity } from '../../auth/models/authenticated-identity';
+import { UserService } from '../../user/services/user.service';
+import { DailyPrayerTimesQueryDto, PrayerTimesRangeQueryDto } from '../dto/prayer.dto';
+import { NormalizedPrayerDay, PRAYER_TIMES_PROVIDER, PrayerProviderUnavailableError, PrayerTimesProvider } from '../providers/prayer-times.provider';
+import { BoundedTtlCache } from './prayer-cache';
+
+const DAY_MS = 86_400_000; const MAX_RANGE_DAYS = 31;
+@Injectable()
+export class PrayerTimesService {
+  private readonly cache: BoundedTtlCache<NormalizedPrayerDay | NormalizedPrayerDay[]>;
+  constructor(@Inject(PRAYER_TIMES_PROVIDER) private readonly provider: PrayerTimesProvider, private readonly users: UserService, config: ConfigService) { this.cache = new BoundedTtlCache(config.get<number>('PRAYER_TIMES_CACHE_TTL_SECONDS', 3600) * 1000, config.get<number>('PRAYER_TIMES_CACHE_MAX_ENTRIES', 1000)); }
+  async daily(identity: AuthenticatedIdentity, query: DailyPrayerTimesQueryDto) { await this.users.requireActiveByFirebaseUid(identity.firebaseUid); this.validateDate(query.date); this.validateTimezone(query.timezone); const day = await this.execute(`daily:${this.key(query.latitude, query.longitude, query.timezone)}:${query.date}`, () => this.provider.getDailyTimes(query)); return this.response(day); }
+  async range(identity: AuthenticatedIdentity, query: PrayerTimesRangeQueryDto) { await this.users.requireActiveByFirebaseUid(identity.firebaseUid); const start = this.validateDate(query.startDate); const end = this.validateDate(query.endDate); this.validateTimezone(query.timezone); const days = Math.floor((end - start) / DAY_MS) + 1; if (days < 1) throw new BadRequestException('Prayer time date range is invalid'); if (days > MAX_RANGE_DAYS) throw new BadRequestException(`Prayer time date range cannot exceed ${MAX_RANGE_DAYS} days`); const result = await this.execute(`range:${this.key(query.latitude, query.longitude, query.timezone)}:${query.startDate}:${query.endDate}`, () => this.provider.getDateRangeTimes(query)); return { items: result.map((day) => this.response(day)), provider: this.provider.getProviderInfo() }; }
+  private response(day: NormalizedPrayerDay) { return { date: day.date, timezone: day.timezone, location: { latitude: day.latitude, longitude: day.longitude }, times: day.times, provider: this.provider.getProviderInfo() }; }
+  private async execute<T extends NormalizedPrayerDay | NormalizedPrayerDay[]>(key: string, load: () => Promise<T>): Promise<T> { const cached = this.cache.get(key) as T | undefined; if (cached) return cached; try { const value = await load(); this.validateProviderResult(value); this.cache.set(key, value); return value; } catch (error: unknown) { if (error instanceof PrayerProviderUnavailableError) throw new ServiceUnavailableException('Prayer times provider is not configured'); throw new BadGatewayException('Prayer times provider failed'); } }
+  private validateProviderResult(value: NormalizedPrayerDay | NormalizedPrayerDay[]) { const days = Array.isArray(value) ? value : [value]; if (!days.length || days.some((day) => !day || typeof day.date !== 'string' || typeof day.timezone !== 'string' || !Number.isFinite(day.latitude) || !Number.isFinite(day.longitude) || !day.times || Object.values(day.times).some((time) => typeof time !== 'string' || !/^\d{2}:\d{2}$/u.test(time)))) throw new Error('Malformed provider response'); }
+  private validateDate(value: string): number { const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value); if (!match) throw new BadRequestException('Date must use YYYY-MM-DD'); const timestamp = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])); const date = new Date(timestamp); if (date.getUTCFullYear() !== Number(match[1]) || date.getUTCMonth() !== Number(match[2]) - 1 || date.getUTCDate() !== Number(match[3])) throw new BadRequestException('Date is invalid'); return timestamp; }
+  private validateTimezone(value: string) { try { new Intl.DateTimeFormat('en-US', { timeZone: value }).format(); } catch { throw new BadRequestException('Timezone must be a valid IANA timezone'); } }
+  private key(latitude: number, longitude: number, timezone: string) { return `${this.provider.getProviderInfo().code}:${latitude.toFixed(5)}:${longitude.toFixed(5)}:${timezone}`; }
+}
