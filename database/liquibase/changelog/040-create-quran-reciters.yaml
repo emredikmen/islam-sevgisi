@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 040-create-quran-reciters
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE quran_reciters (
+                id uuid DEFAULT gen_random_uuid() CONSTRAINT pk_quran_reciters PRIMARY KEY,
+                code varchar(100) NOT NULL CONSTRAINT uq_quran_reciters_code UNIQUE,
+                display_name varchar(255) NOT NULL,
+                name_arabic varchar(255),
+                country_code varchar(2),
+                status varchar(20) NOT NULL,
+                created_at timestamptz NOT NULL DEFAULT now(),
+                updated_at timestamptz NOT NULL DEFAULT now(),
+                CONSTRAINT ck_quran_reciters_code CHECK (code ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+                CONSTRAINT ck_quran_reciters_country CHECK (country_code IS NULL OR country_code ~ '^[A-Z]{2}$'),
+                CONSTRAINT ck_quran_reciters_status CHECK (status IN ('ACTIVE','INACTIVE'))
+              );
+              CREATE INDEX idx_quran_reciters_status_code ON quran_reciters(status, code);

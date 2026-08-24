@@ -64,3 +64,6 @@ databaseChangeLog:
   - include: { file: changelog/037-create-hadith-topics.yaml, relativeToChangelogFile: true }
   - include: { file: changelog/038-create-hadith-topic-links.yaml, relativeToChangelogFile: true }
   - include: { file: changelog/039-create-hadith-bookmarks.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/040-create-quran-reciters.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/041-create-quran-audio-sources.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/042-create-quran-surah-audio-tracks.yaml, relativeToChangelogFile: true }

@@ -1,0 +1,6 @@
+import { ApiProperty } from '@nestjs/swagger';
+export class QuranReciterDto { @ApiProperty() code!: string; @ApiProperty() displayName!: string; @ApiProperty({ nullable: true }) nameArabic!: string | null; @ApiProperty({ nullable: true }) countryCode!: string | null; }
+export class QuranReciterListDto { @ApiProperty({ type: [QuranReciterDto] }) items!: QuranReciterDto[]; }
+export class QuranAudioSourceDto { @ApiProperty() code!: string; @ApiProperty() name!: string; @ApiProperty({ nullable: true }) provider!: string | null; @ApiProperty({ nullable: true }) sourceUrl!: string | null; @ApiProperty({ nullable: true }) licenseName!: string | null; @ApiProperty({ nullable: true }) licenseUrl!: string | null; @ApiProperty({ nullable: true }) version!: string | null; @ApiProperty({ nullable: true }) attributionText!: string | null; }
+export class QuranSurahAudioTrackDto { @ApiProperty({ type: QuranReciterDto }) reciter!: QuranReciterDto; @ApiProperty() mimeType!: string; @ApiProperty({ nullable: true }) durationMs!: number | null; @ApiProperty() playbackUrl!: string; @ApiProperty({ type: QuranAudioSourceDto }) source!: QuranAudioSourceDto; }
+export class QuranSurahAudioListDto { @ApiProperty() surahNumber!: number; @ApiProperty({ type: [QuranSurahAudioTrackDto] }) items!: QuranSurahAudioTrackDto[]; }

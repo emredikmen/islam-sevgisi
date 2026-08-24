@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 042-create-quran-surah-audio-tracks
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE quran_surah_audio_tracks (
+                id uuid DEFAULT gen_random_uuid() CONSTRAINT pk_quran_surah_audio_tracks PRIMARY KEY,
+                surah_id smallint NOT NULL, reciter_id uuid NOT NULL, source_id uuid NOT NULL,
+                storage_key varchar(1024), external_url text, mime_type varchar(100) NOT NULL,
+                duration_ms bigint, checksum_sha256 varchar(64), status varchar(20) NOT NULL,
+                created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+                CONSTRAINT fk_quran_surah_audio_tracks_surah FOREIGN KEY (surah_id) REFERENCES quran_surahs(id),
+                CONSTRAINT fk_quran_surah_audio_tracks_reciter FOREIGN KEY (reciter_id) REFERENCES quran_reciters(id),
+                CONSTRAINT fk_quran_surah_audio_tracks_source FOREIGN KEY (source_id) REFERENCES quran_audio_sources(id),
+                CONSTRAINT uq_quran_surah_audio_tracks_identity UNIQUE (surah_id, reciter_id, source_id),
+                CONSTRAINT ck_quran_surah_audio_tracks_locator CHECK ((storage_key IS NOT NULL)::integer + (external_url IS NOT NULL)::integer = 1 AND (storage_key IS NULL OR length(btrim(storage_key)) > 0) AND (external_url IS NULL OR (external_url ~ '^https?://' AND external_url !~ '^https?://[^/]*@'))),
+                CONSTRAINT ck_quran_surah_audio_tracks_mime CHECK (mime_type IN ('audio/mpeg','audio/mp4','audio/aac','audio/ogg')),
+                CONSTRAINT ck_quran_surah_audio_tracks_duration CHECK (duration_ms IS NULL OR duration_ms > 0),
+                CONSTRAINT ck_quran_surah_audio_tracks_checksum CHECK (checksum_sha256 IS NULL OR checksum_sha256 ~ '^[0-9a-f]{64}$'),
+                CONSTRAINT ck_quran_surah_audio_tracks_status CHECK (status IN ('ACTIVE','INACTIVE'))
+              );
+              CREATE INDEX idx_quran_surah_audio_tracks_surah_status ON quran_surah_audio_tracks(surah_id, status);
+              CREATE INDEX idx_quran_surah_audio_tracks_reciter_status ON quran_surah_audio_tracks(reciter_id, status);

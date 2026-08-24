@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 041-create-quran-audio-sources
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE quran_audio_sources (
+                id uuid DEFAULT gen_random_uuid() CONSTRAINT pk_quran_audio_sources PRIMARY KEY,
+                code varchar(100) NOT NULL CONSTRAINT uq_quran_audio_sources_code UNIQUE,
+                name varchar(255) NOT NULL,
+                provider varchar(255), source_url varchar(1000),
+                license_name varchar(255), license_url varchar(1000), attribution_text text, version varchar(100),
+                is_active boolean NOT NULL DEFAULT true,
+                created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+                CONSTRAINT ck_quran_audio_sources_code CHECK (code ~ '^[a-z0-9]+([._-][a-z0-9]+)*$'),
+                CONSTRAINT ck_quran_audio_sources_url CHECK (source_url IS NULL OR source_url ~ '^https?://'),
+                CONSTRAINT ck_quran_audio_sources_license_url CHECK (license_url IS NULL OR license_url ~ '^https?://')
+              );
