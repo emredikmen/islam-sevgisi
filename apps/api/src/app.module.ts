@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { join } from 'node:path';
@@ -37,6 +39,17 @@ import { ModerationModule } from './modules/moderation/moderation.module';
         migrationsRun: false,
       }),
     }),
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        throttlers: [
+          {
+            ttl: config.getOrThrow<number>('RATE_LIMIT_TTL_MS'),
+            limit: config.getOrThrow<number>('RATE_LIMIT_MAX'),
+          },
+        ],
+      }),
+    }),
     AuthModule,
     HealthModule,
     UserModule,
@@ -50,5 +63,6 @@ import { ModerationModule } from './modules/moderation/moderation.module';
     SearchModule,
     ModerationModule,
   ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

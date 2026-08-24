@@ -8,6 +8,7 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "lint": "pnpm -r lint",
+    "verify": "pnpm build && pnpm lint && pnpm test && pnpm db:validate",
     "db:validate": "node tools/run-liquibase.mjs validate",
     "db:migrate": "node tools/run-liquibase.mjs update",
     "db:status": "node tools/run-liquibase.mjs status --verbose",

@@ -9,7 +9,27 @@ export const environmentValidationSchema = Joi.object({
   DB_USER: Joi.string().required(),
   DB_PASSWORD: Joi.string().required(),
   FIREBASE_ENABLED: Joi.boolean().truthy('true').falsy('false').default(false),
-  FIREBASE_PROJECT_ID: Joi.string().trim().empty('').optional(),
+  FIREBASE_PROJECT_ID: Joi.string().trim().empty('').when('FIREBASE_ENABLED', {
+    is: true,
+    then: Joi.required(),
+    otherwise: Joi.optional(),
+  }),
+  CORS_ALLOWED_ORIGINS: Joi.string()
+    .trim()
+    .when('NODE_ENV', {
+      is: 'production',
+      then: Joi.string().required().pattern(/^(?!.*(?:^|,)\s*\*\s*(?:,|$))/u),
+      otherwise: Joi.string().default('http://localhost:3001'),
+    }),
+  SWAGGER_ENABLED: Joi.boolean().truthy('true').falsy('false').when('NODE_ENV', {
+    is: 'production',
+    then: Joi.boolean().default(false),
+    otherwise: Joi.boolean().default(true),
+  }),
+  HTTP_BODY_LIMIT_BYTES: Joi.number().integer().min(1024).max(10485760).default(1048576),
+  RATE_LIMIT_TTL_MS: Joi.number().integer().min(1000).default(60000),
+  RATE_LIMIT_MAX: Joi.number().integer().min(1).default(120),
+  TRUST_PROXY_HOPS: Joi.number().integer().min(0).max(5).default(0),
   REDIS_ENABLED: Joi.boolean().truthy('true').falsy('false').default(false),
   REDIS_HOST: Joi.string().default('localhost'),
   REDIS_PORT: Joi.number().port().default(6379),

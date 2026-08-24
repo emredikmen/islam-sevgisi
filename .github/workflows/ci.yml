@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: islam_sevgisi_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d islam_sevgisi_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NODE_ENV: test
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: islam_sevgisi_ci
+      DB_USER: postgres
+      DB_PASSWORD: ci-only-password
+      FIREBASE_ENABLED: false
+      STORAGE_ENABLED: false
+      DIYANET_PRAYER_TIMES_ENABLED: false
+      CORS_ALLOWED_ORIGINS: http://localhost:3001
+      SWAGGER_ENABLED: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: liquibase/setup-liquibase@v3
+        with:
+          version: 4.33.0
+          edition: community
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm db:validate
+      - run: pnpm db:migrate
+      - run: pnpm db:status

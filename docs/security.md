@@ -1,0 +1,13 @@
+# Security baseline
+
+- Firebase proves external identity; PostgreSQL application users, status, type, and roles remain the source of authorization decisions. Never accept a client-supplied user ID or role as authority.
+- The API stores no user passwords. Firebase and provider credentials belong in the deployment secret manager, not Git, images, logs, or `.env` artifacts.
+- Use separate least-privileged PostgreSQL migration and runtime roles. Restrict network access and require encrypted provider connections in production.
+- CORS is an explicit production allowlist with credentials support; wildcard production origins are rejected. CORS is a browser control, not authentication.
+- Helmet supplies baseline response headers. The one MiB body limit and process-local request limiter reduce generic abuse; edge/WAF controls remain necessary for distributed attacks.
+- Trust forwarded client addresses only through the explicitly configured number of controlled proxy hops. Leave `TRUST_PROXY_HOPS=0` for direct exposure.
+- Public errors contain a safe message and request ID. Unexpected exceptions do not expose stack traces, SQL, internal paths, credentials, tokens, or provider responses.
+- Push tokens and device identifiers are private operational data. Limit their access, never include them in public API projections, and remove invalid tokens through the notification lifecycle.
+- Direct media upload uses short-lived presigned operations. Treat full presigned URLs as credentials: do not persist or log their query strings. The application stores the validated storage key as source of truth.
+- Moderation actions must pass server-side role checks and retain the existing audit trail. Audit records do not justify logging report bodies or secrets in infrastructure logs.
+- Rotate exposed credentials immediately, revoke affected sessions or keys, preserve safe audit evidence, and investigate using request IDs rather than sensitive payloads.
