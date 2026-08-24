@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 046-enable-search-indexes
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              CREATE EXTENSION IF NOT EXISTS pg_trgm;
+              CREATE INDEX idx_profiles_username_trgm ON profiles USING gin (lower(username) gin_trgm_ops);
+              CREATE INDEX idx_profiles_display_name_trgm ON profiles USING gin (lower(display_name) gin_trgm_ops);
+              CREATE INDEX idx_posts_content_trgm ON posts USING gin (lower(content) gin_trgm_ops) WHERE content IS NOT NULL AND status = 'ACTIVE' AND deleted_at IS NULL;
+              CREATE INDEX idx_quran_surahs_names_trgm ON quran_surahs USING gin (lower(name_arabic || ' ' || name_latin || ' ' || coalesce(name_turkish, '')) gin_trgm_ops);
+              CREATE INDEX idx_dhikrs_search_trgm ON dhikrs USING gin (lower(title || ' ' || coalesce(arabic_text, '') || ' ' || coalesce(transliteration, '')) gin_trgm_ops) WHERE kind = 'PREDEFINED' AND status = 'ACTIVE' AND deleted_at IS NULL;
+              CREATE INDEX idx_hadith_collections_name_trgm ON hadith_collections USING gin (lower(name) gin_trgm_ops) WHERE status = 'ACTIVE';
+              CREATE INDEX idx_hadith_books_title_trgm ON hadith_books USING gin (lower(title) gin_trgm_ops);
+              CREATE INDEX idx_hadiths_references_trgm ON hadiths USING gin (lower(reference_key || ' ' || display_reference) gin_trgm_ops) WHERE status = 'ACTIVE';
