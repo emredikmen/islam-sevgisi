@@ -1,0 +1,1 @@
+import { Bookmark } from 'lucide-react'; import { PlaceholderPage } from '@/components/domain/placeholder-page'; export default function Page(){return <PlaceholderPage activePath="/bookmarks" title="Kaydedilenler" description="Kişisel kayıtların gerçek API bağlantısı sonraki web fazında yapılacak." icon={Bookmark} />;}

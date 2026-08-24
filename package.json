@@ -5,6 +5,7 @@
   "packageManager": "pnpm@10.15.0",
   "scripts": {
     "dev:api": "pnpm --filter @islam-sevgisi/api start:dev",
+    "dev:web": "pnpm --filter @islam-sevgisi/web dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "lint": "pnpm -r lint",

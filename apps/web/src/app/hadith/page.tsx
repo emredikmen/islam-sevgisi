@@ -1,0 +1,1 @@
+import { MessageSquareQuote } from 'lucide-react'; import { PlaceholderPage } from '@/components/domain/placeholder-page'; export default function Page(){return <PlaceholderPage activePath="/hadith" title="Hadis" description="Doğrulanmış ve lisanslı veri kaynağı tamamlandığında içerikler burada yer alacak." icon={MessageSquareQuote} />;}

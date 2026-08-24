@@ -1,3 +1,9 @@
 packages:
   - apps/*
   - packages/*
+allowBuilds:
+  '@firebase/util': false
+  '@scarf/scarf': false
+  esbuild: true
+  protobufjs: false
+  unrs-resolver: true

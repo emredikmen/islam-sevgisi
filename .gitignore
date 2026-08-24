@@ -24,6 +24,9 @@ pnpm-debug.log*
 Thumbs.db
 Desktop.ini
 
+# Local visual references are not application assets.
+.design-reference/
+
 tmp/
 temp/
 *.pid

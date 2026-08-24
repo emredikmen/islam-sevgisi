@@ -1,0 +1,1 @@
+import { Settings } from 'lucide-react'; import { PlaceholderPage } from '@/components/domain/placeholder-page'; export default function Page(){return <PlaceholderPage activePath="/settings" title="Ayarlar" description="Hesap ve görünüm ayarları W2’den itibaren kademeli olarak bağlanacak." icon={Settings} />;}

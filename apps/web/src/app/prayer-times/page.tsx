@@ -1,0 +1,1 @@
+import { Clock3 } from 'lucide-react'; import { PlaceholderPage } from '@/components/domain/placeholder-page'; export default function Page(){return <PlaceholderPage activePath="/prayer-times" title="Namaz Vakitleri" description="Konuma dayalı gerçek vakitler W7’de bağlanacak." icon={Clock3} />;}

@@ -1,0 +1,1 @@
+import { Compass } from 'lucide-react'; import { PlaceholderPage } from '@/components/domain/placeholder-page'; export default function Page(){return <PlaceholderPage activePath="/explore" title="Keşfet" description="Keşif akışı W3’te gerçek verilerle bağlanacak." icon={Compass} />;}
