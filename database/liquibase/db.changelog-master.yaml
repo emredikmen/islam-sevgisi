@@ -51,3 +51,6 @@ databaseChangeLog:
   - include: { file: changelog/024-create-dhikr-progress.yaml, relativeToChangelogFile: true }
   - include: { file: changelog/025-create-dhikr-count-operations.yaml, relativeToChangelogFile: true }
   - include: { file: changelog/026-add-predefined-dhikr-code.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/027-create-dhikr-routines.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/028-create-dhikr-routine-items.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/029-fix-dhikr-routine-item-position-constraint.yaml, relativeToChangelogFile: true }

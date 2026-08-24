@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 027-create-dhikr-routines
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: dhikr_routines
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, primaryKeyName: pk_dhikr_routines, nullable: false } }
+              - column: { name: code, type: varchar(100), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_dhikr_routines_code } }
+              - column: { name: title, type: varchar(150), constraints: { nullable: false } }
+              - column: { name: source_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: status, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint: { constraintName: fk_dhikr_routines_source, baseTableName: dhikr_routines, baseColumnNames: source_id, referencedTableName: dhikr_sources, referencedColumnNames: id }
+        - sql: { sql: "ALTER TABLE dhikr_routines ADD CONSTRAINT ck_dhikr_routines_code CHECK (code ~ '^[a-z0-9]+(-[a-z0-9]+)*$'), ADD CONSTRAINT ck_dhikr_routines_title CHECK (length(btrim(title)) > 0), ADD CONSTRAINT ck_dhikr_routines_status CHECK (status IN ('ACTIVE','INACTIVE'))" }
+        - createIndex: { tableName: dhikr_routines, indexName: idx_dhikr_routines_status, columns: [ { column: { name: status } } ] }

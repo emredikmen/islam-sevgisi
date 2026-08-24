@@ -1,4 +1,4 @@
-import { DhikrKind, DhikrSourceType, DhikrStatus } from '@islam-sevgisi/shared';
+import { DhikrKind, DhikrRoutineStatus, DhikrSourceType, DhikrStatus } from '@islam-sevgisi/shared';
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { User } from '../../user/entities/user.entity';
 
@@ -71,5 +71,29 @@ export class DhikrCountOperation {
   @Column({ name: 'user_id', type: 'uuid' }) userId!: string;
   @Column({ name: 'dhikr_id', type: 'uuid' }) dhikrId!: string;
   @Column({ name: 'increment_count' }) incrementCount!: number;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
+}
+
+@Entity('dhikr_routines') @Index('idx_dhikr_routines_status', ['status'])
+export class DhikrRoutine {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ type: 'varchar', unique: true }) code!: string;
+  @Column({ type: 'varchar' }) title!: string;
+  @Column({ name: 'source_id', type: 'uuid' }) sourceId!: string;
+  @ManyToOne(() => DhikrSource) @JoinColumn({ name: 'source_id' }) source!: DhikrSource;
+  @Column({ type: 'varchar' }) status!: DhikrRoutineStatus;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' }) updatedAt!: Date;
+}
+
+@Entity('dhikr_routine_items') @Index(['routineId', 'position'], { unique: true })
+export class DhikrRoutineItem {
+  @PrimaryGeneratedColumn('uuid') id!: string;
+  @Column({ name: 'routine_id', type: 'uuid' }) routineId!: string;
+  @ManyToOne(() => DhikrRoutine) @JoinColumn({ name: 'routine_id' }) routine!: DhikrRoutine;
+  @Column({ name: 'dhikr_id', type: 'uuid' }) dhikrId!: string;
+  @ManyToOne(() => Dhikr) @JoinColumn({ name: 'dhikr_id' }) dhikr!: Dhikr;
+  @Column() position!: number;
+  @Column({ name: 'repeat_count' }) repeatCount!: number;
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
 }

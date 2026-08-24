@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 028-create-dhikr-routine-items
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: dhikr_routine_items
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, primaryKeyName: pk_dhikr_routine_items, nullable: false } }
+              - column: { name: routine_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: dhikr_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: position, type: integer, constraints: { nullable: false } }
+              - column: { name: repeat_count, type: integer, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint: { constraintName: fk_dhikr_routine_items_routine, baseTableName: dhikr_routine_items, baseColumnNames: routine_id, referencedTableName: dhikr_routines, referencedColumnNames: id }
+        - addForeignKeyConstraint: { constraintName: fk_dhikr_routine_items_dhikr, baseTableName: dhikr_routine_items, baseColumnNames: dhikr_id, referencedTableName: dhikrs, referencedColumnNames: id }
+        - addUniqueConstraint: { tableName: dhikr_routine_items, columnNames: routine_id, position, constraintName: uq_dhikr_routine_items_position }
+        - sql: { sql: "ALTER TABLE dhikr_routine_items ADD CONSTRAINT ck_dhikr_routine_items_position CHECK (position > 0), ADD CONSTRAINT ck_dhikr_routine_items_repeat_count CHECK (repeat_count > 0)" }

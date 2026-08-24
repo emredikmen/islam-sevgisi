@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: 029-fix-dhikr-routine-item-position-constraint
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: "ALTER TABLE dhikr_routine_items DROP CONSTRAINT uq_dhikr_routine_items_position, ADD CONSTRAINT uq_dhikr_routine_items_position UNIQUE (routine_id, position)"

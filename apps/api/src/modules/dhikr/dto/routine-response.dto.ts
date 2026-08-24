@@ -1,0 +1,6 @@
+import { ApiProperty,ApiPropertyOptional } from '@nestjs/swagger';import { DhikrKind } from '@islam-sevgisi/shared';import { DhikrSourceResponseDto } from './dhikr-response.dto';
+export class RoutineSummaryResponseDto{@ApiProperty()code!:string;@ApiProperty()title!:string;@ApiProperty()itemCount!:number;@ApiProperty()totalRepetitions!:number;@ApiProperty({type:DhikrSourceResponseDto})source!:DhikrSourceResponseDto;}
+export class RoutineListResponseDto{@ApiProperty({type:[RoutineSummaryResponseDto]})items!:RoutineSummaryResponseDto[];}
+export class RoutineDhikrResponseDto{@ApiProperty({format:'uuid'})id!:string;@ApiProperty()code!:string;@ApiProperty({enum:DhikrKind})kind!:DhikrKind;@ApiProperty()title!:string;@ApiPropertyOptional({nullable:true})arabicText!:string|null;@ApiPropertyOptional({nullable:true})transliteration!:string|null;@ApiPropertyOptional({nullable:true})meaning!:string|null;@ApiProperty({type:DhikrSourceResponseDto})source!:DhikrSourceResponseDto;}
+export class RoutineItemResponseDto{@ApiProperty()position!:number;@ApiProperty()repeatCount!:number;@ApiProperty({type:RoutineDhikrResponseDto})dhikr!:RoutineDhikrResponseDto;}
+export class RoutineDetailResponseDto extends RoutineSummaryResponseDto{@ApiProperty({type:[RoutineItemResponseDto]})items!:RoutineItemResponseDto[];}

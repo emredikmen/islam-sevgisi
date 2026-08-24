@@ -1,0 +1,24 @@
+{
+  "version": "core-v1",
+  "routines": [
+    {
+      "code": "after-prayer-istighfar-muslim-591",
+      "title": "Namaz Sonrası Üç İstiğfar",
+      "sourceCode": "muslim-591-after-prayer-istighfar",
+      "items": [
+        { "position": 1, "dhikrCode": "astaghfirullah", "repeatCount": 3 }
+      ]
+    },
+    {
+      "code": "after-prayer-tasbihat-muslim-597",
+      "title": "Namaz Sonrası 33-33-33 Tesbihatı",
+      "sourceCode": "muslim-597-after-prayer-tasbihat",
+      "items": [
+        { "position": 1, "dhikrCode": "subhanallah", "repeatCount": 33 },
+        { "position": 2, "dhikrCode": "alhamdulillah", "repeatCount": 33 },
+        { "position": 3, "dhikrCode": "allahu-akbar", "repeatCount": 33 },
+        { "position": 4, "dhikrCode": "tahlil-after-prayer", "repeatCount": 1 }
+      ]
+    }
+  ]
+}
