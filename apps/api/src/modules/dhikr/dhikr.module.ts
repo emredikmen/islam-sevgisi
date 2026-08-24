@@ -10,5 +10,5 @@ import { RoutineRepository } from './repositories/routine.repository';
 import { DhikrService } from './services/dhikr.service';
 import { RoutineService } from './services/routine.service';
 
-@Module({ imports: [AuthModule, UserModule, TypeOrmModule.forFeature([DhikrSource, Dhikr, DhikrGoal, DhikrProgress, DhikrCountOperation, DhikrRoutine, DhikrRoutineItem])], controllers: [DhikrController, MeDhikrController, RoutineController], providers: [DhikrRepository, DhikrService, RoutineRepository, RoutineService] })
+@Module({ imports: [AuthModule, UserModule, TypeOrmModule.forFeature([DhikrSource, Dhikr, DhikrGoal, DhikrProgress, DhikrCountOperation, DhikrRoutine, DhikrRoutineItem])], controllers: [DhikrController, MeDhikrController, RoutineController], providers: [DhikrRepository, DhikrService, RoutineRepository, RoutineService], exports: [DhikrService] })
 export class DhikrModule {}

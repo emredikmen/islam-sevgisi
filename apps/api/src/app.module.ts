@@ -12,6 +12,7 @@ import { QuranModule } from './modules/quran/quran.module';
 import { DhikrModule } from './modules/dhikr/dhikr.module';
 import { PrayerModule } from './modules/prayer/prayer.module';
 import { HadithModule } from './modules/hadith/hadith.module';
+import { NotificationModule } from './modules/notification/notification.module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { HadithModule } from './modules/hadith/hadith.module';
     DhikrModule,
     PrayerModule,
     HadithModule,
+    NotificationModule,
   ],
 })
 export class AppModule {}

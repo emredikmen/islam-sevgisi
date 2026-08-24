@@ -1,0 +1,2 @@
+import { DisabledNotificationSender, NotificationDeliveryNotConfiguredError } from './notification-provider.port';
+describe('DisabledNotificationSender', () => { it('is startup-safe and never sends', async () => expect(new DisabledNotificationSender().sendToDevice('synthetic', { type: 'DHIKR_REMINDER', title: 'fixture', body: 'fixture' })).rejects.toBeInstanceOf(NotificationDeliveryNotConfiguredError)); });

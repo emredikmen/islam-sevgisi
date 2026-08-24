@@ -23,6 +23,7 @@ export class DhikrRepository {
   listPersonalized(userId: string): Promise<DhikrRow[]> { return this.listQuery(userId, true); }
   async softDelete(dhikr: Dhikr): Promise<void> { dhikr.status = DhikrStatus.DELETED; dhikr.deletedAt = new Date(); await this.dhikrs.save(dhikr); }
   async isAccessible(userId: string, dhikrId: string): Promise<boolean> { return this.dataSource.manager.query<Array<{ exists: boolean }>>(`SELECT EXISTS(SELECT 1 FROM dhikrs WHERE id=$1 AND status='ACTIVE' AND deleted_at IS NULL AND (kind='PREDEFINED' OR (kind='CUSTOM' AND owner_user_id=$2))) AS exists`, [dhikrId, userId]).then((rows) => rows[0]?.exists ?? false); }
+  findAccessible(userId: string, dhikrId: string): Promise<Dhikr | null> { return this.dhikrs.createQueryBuilder('dhikr').where('dhikr.id = :dhikrId', { dhikrId }).andWhere("dhikr.status = 'ACTIVE'").andWhere('dhikr.deleted_at IS NULL').andWhere("(dhikr.kind = 'PREDEFINED' OR (dhikr.kind = 'CUSTOM' AND dhikr.owner_user_id = :userId))", { userId }).getOne(); }
 
   async setGoal(userId: string, dhikrId: string, targetCount: number): Promise<DhikrStateRow> {
     await this.dataSource.query(`INSERT INTO dhikr_goals (user_id, dhikr_id, target_count) VALUES ($1,$2,$3) ON CONFLICT (user_id, dhikr_id) DO UPDATE SET target_count=EXCLUDED.target_count, updated_at=CURRENT_TIMESTAMP`, [userId, dhikrId, targetCount]);

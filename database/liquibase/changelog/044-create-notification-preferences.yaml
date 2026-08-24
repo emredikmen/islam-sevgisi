@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 044-create-notification-preferences
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE notification_preferences (
+                id uuid DEFAULT gen_random_uuid() CONSTRAINT pk_notification_preferences PRIMARY KEY,
+                user_id uuid NOT NULL, notification_type varchar(40) NOT NULL, is_enabled boolean NOT NULL DEFAULT false,
+                created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+                CONSTRAINT fk_notification_preferences_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+                CONSTRAINT uq_notification_preferences_user_type UNIQUE (user_id, notification_type),
+                CONSTRAINT ck_notification_preferences_type CHECK (notification_type IN ('DHIKR_REMINDER','PRAYER_REMINDER'))
+              );

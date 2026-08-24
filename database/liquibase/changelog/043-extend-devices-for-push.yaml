@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 043-extend-devices-for-push
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE devices ADD COLUMN provider varchar(20) NOT NULL DEFAULT 'FCM';
+              ALTER TABLE devices ADD COLUMN status varchar(20) NOT NULL DEFAULT 'ACTIVE';
+              ALTER TABLE devices ADD COLUMN last_seen_at timestamptz;
+              UPDATE devices SET last_seen_at = last_active_at WHERE last_seen_at IS NULL;
+              ALTER TABLE devices ADD CONSTRAINT ck_devices_provider CHECK (provider IN ('FCM'));
+              ALTER TABLE devices ADD CONSTRAINT ck_devices_status CHECK (status IN ('ACTIVE','INACTIVE'));
+              CREATE UNIQUE INDEX uq_devices_active_push_token ON devices(push_token) WHERE push_token IS NOT NULL AND status = 'ACTIVE';
+              CREATE INDEX idx_devices_user_status ON devices(user_id, status);

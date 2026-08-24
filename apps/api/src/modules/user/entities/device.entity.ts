@@ -16,6 +16,9 @@ export class Device {
   @Column({ name: 'app_version', type: 'varchar', length: 50, nullable: true }) appVersion!: string | null;
   @Column({ name: 'os_version', type: 'varchar', length: 50, nullable: true }) osVersion!: string | null;
   @Column({ name: 'last_active_at', type: 'timestamptz', nullable: true }) lastActiveAt!: Date | null;
+  @Column({ type: 'varchar', length: 20, default: 'FCM' }) provider!: 'FCM';
+  @Column({ type: 'varchar', length: 20, default: 'ACTIVE' }) status!: 'ACTIVE' | 'INACTIVE';
+  @Column({ name: 'last_seen_at', type: 'timestamptz', nullable: true }) lastSeenAt!: Date | null;
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' }) createdAt!: Date;
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' }) updatedAt!: Date;
   @ManyToOne(() => User, (user) => user.devices, { onDelete: 'CASCADE' })

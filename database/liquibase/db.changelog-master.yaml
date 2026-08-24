@@ -67,3 +67,6 @@ databaseChangeLog:
   - include: { file: changelog/040-create-quran-reciters.yaml, relativeToChangelogFile: true }
   - include: { file: changelog/041-create-quran-audio-sources.yaml, relativeToChangelogFile: true }
   - include: { file: changelog/042-create-quran-surah-audio-tracks.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/043-extend-devices-for-push.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/044-create-notification-preferences.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/045-create-dhikr-reminders.yaml, relativeToChangelogFile: true }

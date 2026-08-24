@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 045-create-dhikr-reminders
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE dhikr_reminders (
+                id uuid DEFAULT gen_random_uuid() CONSTRAINT pk_dhikr_reminders PRIMARY KEY,
+                user_id uuid NOT NULL, dhikr_id uuid NOT NULL, local_time time NOT NULL,
+                timezone varchar(100) NOT NULL, days_of_week_mask smallint NOT NULL, is_enabled boolean NOT NULL DEFAULT true,
+                created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+                CONSTRAINT fk_dhikr_reminders_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+                CONSTRAINT fk_dhikr_reminders_dhikr FOREIGN KEY (dhikr_id) REFERENCES dhikrs(id),
+                CONSTRAINT ck_dhikr_reminders_days CHECK (days_of_week_mask BETWEEN 1 AND 127)
+              );
+              CREATE INDEX idx_dhikr_reminders_user_time ON dhikr_reminders(user_id, local_time, id);
+              CREATE INDEX idx_dhikr_reminders_enabled ON dhikr_reminders(is_enabled) WHERE is_enabled = true;

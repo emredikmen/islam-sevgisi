@@ -34,6 +34,7 @@ export class DhikrService {
       throw error;
     }
   }
+  async requireAccessibleForUser(userId: string, id: string): Promise<Dhikr> { const dhikr = await this.repository.findAccessible(userId, id); if (!dhikr) throw new NotFoundException('Dhikr not found'); return dhikr; }
   private activeUser(identity: AuthenticatedIdentity) { return this.users.requireActiveByFirebaseUid(identity.firebaseUid); }
   private async requireAccessible(userId: string, id: string): Promise<void> { if (!await this.repository.isAccessible(userId, id)) throw new NotFoundException('Dhikr not found'); }
   private async requireOwnedCustom(id: string, userId: string): Promise<Dhikr> {
