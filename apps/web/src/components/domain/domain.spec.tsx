@@ -3,16 +3,20 @@ import { DhikrCatalogCard, DhikrFocusCard } from './dhikr';
 import { PrayerTimesCard } from './feed-panels';
 import { PostCard } from './post-card';
 import { QuranAudioPlayer, QuranReadingSurface, QuranSideNavigation } from './quran';
+import type { PostViewModel } from '@/social/types';
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@/auth/auth-provider', () => ({ useAuth: () => ({ firebaseUser: null, isRegistered: false, applicationUser: null }) }));
 
 describe('domain presentation components', () => {
   it('renders text and media PostCard variants with accessible bookmark', () => {
-    const base = { author: 'Demo Kişi', username: 'demo', timestamp: 'şimdi', text: 'Nötr demo metni', likeCount: 0, commentCount: 0 };
+    const base: PostViewModel = { id: 'post-1', content: 'Nötr demo metni', author: { displayName: 'Demo Kişi', username: 'demo', avatarUrl: null, accountType: 'STANDARD' }, media: [], likeCount: 0, isLiked: false, isBookmarked: false, createdAt: '2026-08-26T12:00:00.000Z' };
     const { rerender } = render(<PostCard post={base} />);
     expect(screen.getByText('Nötr demo metni')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Kaydet' })).toBeVisible();
-    rerender(<PostCard post={{ ...base, verified: true, mediaLabel: 'Yer tutucu' }} />);
+    rerender(<PostCard post={{ ...base, author: { ...base.author, accountType: 'VERIFIED' }, media: [{ id: 'media-1', type: 'IMAGE', url: 'https://media.example/image.jpg', mimeType: 'image/jpeg', width: null, height: null, durationMs: null }] }} />);
     expect(screen.getByLabelText('Doğrulanmış hesap')).toBeVisible();
-    expect(screen.getByRole('img', { name: 'Yer tutucu' })).toBeVisible();
+    expect(screen.getByRole('img', { name: 'Paylaşım görseli' })).toBeVisible();
   });
 
   it('labels prayer times as non-authoritative demo data', () => {

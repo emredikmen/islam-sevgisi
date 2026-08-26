@@ -1,0 +1,14 @@
+'use client';
+import { Image as ImageIcon } from 'lucide-react';
+import { useRef, useState, type FormEvent } from 'react';
+import { useAuth } from '@/auth/auth-provider'; import { useRegisteredAction } from '@/auth/auth-gate';
+import { socialApi } from '@/social/social-api'; import type { PostViewModel } from '@/social/types';
+import { Avatar, Button, Card } from '@/components/ui';
+const acceptedImages = ['image/jpeg', 'image/png', 'image/webp'];
+export function PostComposer({ onCreated }: { onCreated: (post: PostViewModel) => void }) {
+  const auth = useAuth(); const gate = useRegisteredAction('/'); const fileRef = useRef<HTMLInputElement>(null);
+  const [content, setContent] = useState(''); const [file, setFile] = useState<File | null>(null); const [pending, setPending] = useState(false); const [error, setError] = useState<string | null>(null); const profile = auth.applicationUser?.profile;
+  async function submit(event: FormEvent) { event.preventDefault(); if (pending) return; await gate(async () => { const user = auth.firebaseUser; if (!user) return; setPending(true); setError(null); try { const uploadIds = file ? [await socialApi.uploadImage(user, file)] : []; const created = await socialApi.createPost(user, content, uploadIds); setContent(''); setFile(null); if (fileRef.current) fileRef.current.value = ''; onCreated(created); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Paylaşım oluşturulamadı.'); } finally { setPending(false); } }); }
+  function chooseFile(selected: File | undefined) { if (!selected) return; if (!acceptedImages.includes(selected.type)) { setError('JPEG, PNG veya WebP görsel seçin.'); return; } setError(null); setFile(selected); }
+  return <Card className="composer"><Avatar name={profile?.displayName ?? 'Misafir'} /><form onSubmit={submit}><label className="sr-only" htmlFor="post-content">Paylaşım metni</label><textarea id="post-content" maxLength={3000} placeholder={auth.isRegistered ? 'Bir şey paylaş…' : 'Paylaşmak için hesap oluşturun'} value={content} onChange={(event) => setContent(event.target.value)} onFocus={() => { if (!auth.isRegistered) void gate(() => undefined); }} /><div className="composer__footer"><div><input ref={fileRef} className="sr-only" id="post-image" type="file" accept={acceptedImages.join(',')} onChange={(event) => chooseFile(event.target.files?.[0])} /><Button type="button" variant="ghost" disabled={pending} onClick={() => auth.isRegistered ? fileRef.current?.click() : void gate(() => undefined)}><ImageIcon size={18} /> Görsel</Button>{file && <button type="button" className="attachment" onClick={() => { setFile(null); if (fileRef.current) fileRef.current.value = ''; }}>{file.name} · kaldır</button>}</div><Button type="submit" disabled={pending || (!content.trim() && !file)}>{pending ? 'Paylaşılıyor…' : 'Paylaş'}</Button></div>{error && <p className="auth-error" role="alert">{error}</p>}</form></Card>;
+}

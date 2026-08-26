@@ -1,1 +1,2 @@
-import { Compass } from 'lucide-react'; import { PlaceholderPage } from '@/components/domain/placeholder-page'; export default function Page(){return <PlaceholderPage activePath="/explore" title="Keşfet" description="Keşif akışı W3’te gerçek verilerle bağlanacak." icon={Compass} />;}
+import { AppShell, PageHeader } from '@/components/shell/app-shell'; import { SocialFeed } from '@/components/social/social-feed';
+export default function Page(){return <AppShell activePath="/explore"><PageHeader title="Keşfet" description="Takip grafiğinden bağımsız kronolojik paylaşımlar." /><SocialFeed mode="explore" /></AppShell>;}

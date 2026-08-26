@@ -1,13 +1,20 @@
 # Web application status
 
-## W2 status
+## W3 status
 
 | Capability | Status |
 | --- | --- |
 | Web Foundation | IMPLEMENTED |
 | Design System v1 | IMPLEMENTED |
 | App Shell | IMPLEMENTED |
-| Static Feed Reference | IMPLEMENTED |
+| Real Timeline Feed | IMPLEMENTED |
+| Explore Feed | IMPLEMENTED |
+| Post Creation | IMPLEMENTED |
+| Like / Unlike | IMPLEMENTED |
+| Bookmark / Unbookmark | IMPLEMENTED |
+| Bookmarks Listing | IMPLEMENTED |
+| Existing Media Rendering | IMPLEMENTED |
+| Image Composer Upload | IMPLEMENTED |
 | Static Quran Reference | IMPLEMENTED |
 | Static Dhikr Reference | IMPLEMENTED |
 | Static Profile Reference | IMPLEMENTED |
@@ -19,9 +26,9 @@
 | Anonymous → Google Linking | IMPLEMENTED |
 | Application User Sync | IMPLEMENTED |
 | Auth Gate Foundation | IMPLEMENTED |
-| Real Feed API | NOT IMPLEMENTED — W3 |
+| Real Feed API | IMPLEMENTED |
 | Other Domain API Integration | NOT IMPLEMENTED |
-| Feed Mutations | NOT IMPLEMENTED |
+| Feed Mutations | IMPLEMENTED |
 | Quran API Integration | NOT IMPLEMENTED |
 | Dhikr API Integration | NOT IMPLEMENTED |
 | Profile API Integration | NOT IMPLEMENTED |
@@ -30,14 +37,16 @@
 | Search Integration | NOT IMPLEMENTED |
 | Admin UI | NOT IMPLEMENTED |
 
-`apps/web` Next.js App Router ve TypeScript kullanır. Development server `pnpm dev:web` ile `http://localhost:3001` üzerinde açılır. W2, Firebase Web Auth ve yalnız auth/application-user lifecycle endpointleri için gerçek API bağlantısı kurar. Feed, Quran, Dhikr ve diğer W1 presentation fixture’ları henüz domain API çağrısı yapmaz. `/dev/design-system` geliştirme vitrinidir ve ana navigasyonda yayınlanmaz.
+`apps/web` Next.js App Router ve TypeScript kullanır. Development server `pnpm dev:web` ile `http://localhost:3001` üzerinde açılır. W2 Firebase Web Auth ve application-user lifecycle bağlantısını, W3 ise timeline, explore, bookmarks, post oluşturma, like/bookmark ve doğrudan görsel yükleme akışını sağlar. Quran, Dhikr ve diğer domainlerin W1 presentation fixture’ları henüz domain API çağrısı yapmaz. `/dev/design-system` geliştirme vitrinidir ve ana navigasyonda yayınlanmaz.
 
 Public okuma deneyimi ilk açılışta zorunlu kimlik oluşturmaz. Anonymous Firebase oturumu yalnız kullanıcı açıkça misafir devam etmek istediğinde oluşturulur ve local Firebase persistence ile restore edilir. Giriş/çıkış sonrası yeni anonymous UID otomatik üretilmez.
+
+Backend feed ve explore endpointleri doğrulanmış Firebase identity istediği için unauthenticated web ziyaretçisi otomatik guest yapılmaz; açık bir devam/giriş durumu görür. Authenticated GUEST timeline ve explore okuyabilir. Create, like, bookmark, bookmarks listesi ve media upload server-side REGISTERED kurallarıyla korunur.
 
 ## Web roadmap
 
 - W2: Firebase Auth + Guest Lifecycle — implemented
-- W3: Feed & Social API Integration
+- W3: Feed & Social API Integration — implemented
 - W4: Profiles + Follow/Block/Report
 - W5: Quran
 - W6: Dhikr

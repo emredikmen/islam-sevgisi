@@ -6,6 +6,11 @@ import QuranPage from './quran/page';
 import DhikrPage from './dhikr/page';
 import ProfilePage from './profile/[username]/page';
 
+const pageAuth = vi.hoisted(() => ({ status: 'ready', firebaseUser: { uid: 'safe-test' }, applicationUser: { userType: 'GUEST', status: 'ACTIVE', profile: null }, isRegistered: false, isGuest: true, error: null, refreshApplicationUser: vi.fn() }));
+vi.mock('@/auth/auth-provider', () => ({ useAuth: () => pageAuth, useOptionalAuth: () => pageAuth }));
+vi.mock('@/social/social-api', () => ({ socialApi: { timeline: vi.fn().mockResolvedValue({ items: [], nextCursor: null }), explore: vi.fn().mockResolvedValue({ items: [], nextCursor: null }), bookmarks: vi.fn().mockResolvedValue({ items: [], nextCursor: null }) } }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
 describe('W1 static reference pages', () => {
   it('defines the approved design tokens', () => {
     const css = readFileSync(resolve(process.cwd(), 'src/app/globals.css'), 'utf8');
@@ -14,13 +19,12 @@ describe('W1 static reference pages', () => {
     expect(css).toContain('--color-accent-gold: #b99b5f');
   });
 
-  it('renders the feed without a networked composer', () => {
+  it('renders the real feed composer without demo product posts', async () => {
     render(<FeedPage />);
     expect(screen.getByRole('heading', { name: 'Ana Sayfa' })).toBeVisible();
-    expect(
-      screen.getAllByRole('button', { name: 'Paylaş' }).some((button) => button.hasAttribute('disabled')),
-    ).toBe(true);
-    expect(screen.getByText(/paylaşım gönderilmez/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Paylaş' })).toBeDisabled();
+    expect(screen.queryByText(/W1 görsel demosu|Deniz Kaya/)).not.toBeInTheDocument();
+    expect(await screen.findByText('Henüz burada bir paylaşım yok.')).toBeVisible();
   });
 
   it('renders Quran and Dhikr reference pages', () => {
@@ -31,11 +35,11 @@ describe('W1 static reference pages', () => {
     expect(screen.getByRole('heading', { name: 'Zikir' })).toBeVisible();
   });
 
-  it('renders a social profile without authorization roles and reuses posts', async () => {
+  it('keeps the W4 profile route honest without fake profile data', async () => {
     render(await ProfilePage({ params: Promise.resolve({ username: 'demo' }) }));
-    expect(screen.getByRole('heading', { name: 'Ahmet Yılmaz' })).toBeVisible();
-    expect(screen.getByText('Takipçi')).toBeVisible();
-    expect(screen.getAllByRole('article')).toHaveLength(2);
+    expect(screen.getByRole('heading', { name: '@demo' })).toBeVisible();
+    expect(screen.getByText(/W4 kapsamında/)).toBeVisible();
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/MODERATOR|ADMIN/u);
   });
 });
