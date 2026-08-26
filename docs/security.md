@@ -1,6 +1,8 @@
 # Security baseline
 
 - Firebase proves external identity; PostgreSQL application users, status, type, and roles remain the source of authorization decisions. Never accept a client-supplied user ID or role as authority.
+- The web application never receives Firebase Admin credentials. Public Firebase Web configuration is environment-provided; service-account JSON, `private_key`, and Admin `client_email` remain server-only.
+- Firebase Web SDK owns browser persistence. ID tokens are obtained when required, attached transiently as Bearer credentials, and never copied into local storage, session storage, cookies, query strings, rendered DOM, or logs.
 - The API stores no user passwords. Firebase and provider credentials belong in the deployment secret manager, not Git, images, logs, or `.env` artifacts.
 - Use separate least-privileged PostgreSQL migration and runtime roles. Restrict network access and require encrypted provider connections in production.
 - CORS is an explicit production allowlist with credentials support; wildcard production origins are rejected. CORS is a browser control, not authentication.

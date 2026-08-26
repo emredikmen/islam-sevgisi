@@ -1,6 +1,6 @@
 # Web application status
 
-## W1 status
+## W2 status
 
 | Capability | Status |
 | --- | --- |
@@ -11,8 +11,16 @@
 | Static Quran Reference | IMPLEMENTED |
 | Static Dhikr Reference | IMPLEMENTED |
 | Static Profile Reference | IMPLEMENTED |
-| Firebase Auth | NOT IMPLEMENTED — W2 |
-| Real API Integration | NOT IMPLEMENTED |
+| Firebase Auth | IMPLEMENTED |
+| Anonymous Guest Session | IMPLEMENTED |
+| Email/Password Auth | IMPLEMENTED |
+| Google Auth | IMPLEMENTED |
+| Anonymous → Email Linking | IMPLEMENTED |
+| Anonymous → Google Linking | IMPLEMENTED |
+| Application User Sync | IMPLEMENTED |
+| Auth Gate Foundation | IMPLEMENTED |
+| Real Feed API | NOT IMPLEMENTED — W3 |
+| Other Domain API Integration | NOT IMPLEMENTED |
 | Feed Mutations | NOT IMPLEMENTED |
 | Quran API Integration | NOT IMPLEMENTED |
 | Dhikr API Integration | NOT IMPLEMENTED |
@@ -22,11 +30,13 @@
 | Search Integration | NOT IMPLEMENTED |
 | Admin UI | NOT IMPLEMENTED |
 
-`apps/web` Next.js App Router ve TypeScript kullanır. Development server `pnpm --filter @islam-sevgisi/web dev` ile `http://localhost:3001` üzerinde açılır. W1 sayfaları yalnız açıkça belirtilen local synthetic presentation fixture’larını kullanır; API veya Firebase çağrısı yapmaz. `/dev/design-system` geçici W1 geliştirme vitrinidir ve ana navigasyonda yayınlanmaz.
+`apps/web` Next.js App Router ve TypeScript kullanır. Development server `pnpm dev:web` ile `http://localhost:3001` üzerinde açılır. W2, Firebase Web Auth ve yalnız auth/application-user lifecycle endpointleri için gerçek API bağlantısı kurar. Feed, Quran, Dhikr ve diğer W1 presentation fixture’ları henüz domain API çağrısı yapmaz. `/dev/design-system` geliştirme vitrinidir ve ana navigasyonda yayınlanmaz.
+
+Public okuma deneyimi ilk açılışta zorunlu kimlik oluşturmaz. Anonymous Firebase oturumu yalnız kullanıcı açıkça misafir devam etmek istediğinde oluşturulur ve local Firebase persistence ile restore edilir. Giriş/çıkış sonrası yeni anonymous UID otomatik üretilmez.
 
 ## Web roadmap
 
-- W2: Firebase Auth + Guest Lifecycle
+- W2: Firebase Auth + Guest Lifecycle — implemented
 - W3: Feed & Social API Integration
 - W4: Profiles + Follow/Block/Report
 - W5: Quran
