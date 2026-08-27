@@ -29,7 +29,16 @@
 | Real Feed API | IMPLEMENTED |
 | Other Domain API Integration | NOT IMPLEMENTED |
 | Feed Mutations | IMPLEMENTED |
-| Quran API Integration | NOT IMPLEMENTED |
+| Quran API Integration | IMPLEMENTED |
+| Quran Surah List | IMPLEMENTED |
+| Quran Reading | IMPLEMENTED |
+| Canonical Arabic | IMPLEMENTED |
+| Tanzil Attribution | IMPLEMENTED |
+| Translation / Meal | DEFERRED — no verified dataset |
+| Quran Progress | DEFERRED — W5B |
+| Quran Bookmarks | DEFERRED — W5B |
+| Quran Audio | DEFERRED — W5B / production tracks unavailable |
+| Juz Navigation | DEFERRED |
 | Dhikr API Integration | NOT IMPLEMENTED |
 | Profile API Integration | IMPLEMENTED |
 | Public Profiles | IMPLEMENTED |
@@ -57,7 +66,8 @@ Backend feed ve explore endpointleri doğrulanmış Firebase identity istediği 
 - W2: Firebase Auth + Guest Lifecycle — implemented
 - W3: Feed & Social API Integration — implemented
 - W4: Profiles + Follow/Block/Report — implemented
-- W5: Quran
+- W5A: Quran Reading Foundation — implemented
+- W5B: Quran progress, bookmarks and later verified capabilities
 - W6: Dhikr
 - W7: Prayer Times + Qibla
 - W8: Hadith UI
