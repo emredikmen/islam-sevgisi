@@ -1,6 +1,6 @@
 # Web application status
 
-## W3 status
+## W4 status
 
 | Capability | Status |
 | --- | --- |
@@ -31,7 +31,16 @@
 | Feed Mutations | IMPLEMENTED |
 | Quran API Integration | NOT IMPLEMENTED |
 | Dhikr API Integration | NOT IMPLEMENTED |
-| Profile API Integration | NOT IMPLEMENTED |
+| Profile API Integration | IMPLEMENTED |
+| Public Profiles | IMPLEMENTED |
+| Profile Posts | IMPLEMENTED |
+| Profile Editing | IMPLEMENTED |
+| Follow / Unfollow | IMPLEMENTED |
+| Followers / Following Lists | IMPLEMENTED |
+| Block / Unblock | IMPLEMENTED |
+| User Report | IMPLEMENTED |
+| Post Report | IMPLEMENTED |
+| Profile Media | DEFERRED — no dedicated backend contract |
 | Prayer Times Integration | NOT IMPLEMENTED |
 | Hadith Integration | NOT IMPLEMENTED |
 | Search Integration | NOT IMPLEMENTED |
@@ -47,7 +56,7 @@ Backend feed ve explore endpointleri doğrulanmış Firebase identity istediği 
 
 - W2: Firebase Auth + Guest Lifecycle — implemented
 - W3: Feed & Social API Integration — implemented
-- W4: Profiles + Follow/Block/Report
+- W4: Profiles + Follow/Block/Report — implemented
 - W5: Quran
 - W6: Dhikr
 - W7: Prayer Times + Qibla

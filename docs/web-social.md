@@ -33,4 +33,10 @@ Upload başarısızlığında unattached intent best-effort abort edilir. Presig
 
 User content React plain-text escaping ile ve satır sonları korunarak render edilir; raw HTML veya linkification yoktur. Backend'in döndürdüğü IMAGE ve VIDEO media URL'leri responsive gösterilir. 401, 403, 429 ve 5xx mesajları merkezi W2 API client tarafından ayrıştırılır; request id varsa güvenli retry bağlamında gösterilir.
 
-Profiles, follow, block ve report W4 kapsamındadır.
+## Profiles, relationships and reports
+
+W4 public profil, profil postları, followers/following cursor listeleri, follow/unfollow, block/unblock ve user/post report sözleşmelerini mevcut Firebase Bearer oturumuna bağlar. Profil postları feed ile aynı merkezi post projection ve `PostCard` kullanır. Backend ayrı bir media listesi sunmadığı için profil Medya sekmesi veri varmış gibi davranmaz ve devre dışı gösterilir.
+
+Follow/unfollow tek in-flight işlemle optimistic uygulanır; hata halinde durum ve follower sayısı geri alınır. Block işlemi açık onay ister. Başarılı block sonrası karşılıklı follow temizliğinin ve görünürlük kararının source of truth'u backend'dir. Her iki yöndeki block nedeniyle backend'in verdiği 404, hangi tarafın engellediğini açığa çıkarmayan nötr unavailable durumu olarak gösterilir.
+
+Report nedeni backend enum sözleşmesindeki değerlerden seçilir; user ve post report aynı diyalogu paylaşır. Bildirmek otomatik engelleme yapmaz. `accountType` yalnız public profil rozeti üretir; moderator/admin rolü değildir ve authorization amacıyla kullanılmaz.

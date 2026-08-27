@@ -27,9 +27,10 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
   return <section className={`card ${className}`}>{children}</section>;
 }
 
-export function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' | 'lg' }) {
+export function Avatar({ name, src, size = 'md' }: { name: string; src?: string | null; size?: 'sm' | 'md' | 'lg' }) {
   const initials = name.split(' ').map((part) => part[0]).join('').slice(0, 2);
-  return <span className={`avatar avatar--${size}`} aria-label={`${name} avatarı`}>{initials}</span>;
+  return <span className={`avatar avatar--${size}`} aria-label={`${name} avatarı`}>{src ? <img // eslint-disable-line @next/next/no-img-element
+    src={src} alt="" loading="lazy" /> : initials}</span>;
 }
 
 export function Badge({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'success' | 'warning' }) {

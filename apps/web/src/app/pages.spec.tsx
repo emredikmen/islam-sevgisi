@@ -8,7 +8,8 @@ import ProfilePage from './profile/[username]/page';
 
 const pageAuth = vi.hoisted(() => ({ status: 'ready', firebaseUser: { uid: 'safe-test' }, applicationUser: { userType: 'GUEST', status: 'ACTIVE', profile: null }, isRegistered: false, isGuest: true, error: null, refreshApplicationUser: vi.fn() }));
 vi.mock('@/auth/auth-provider', () => ({ useAuth: () => pageAuth, useOptionalAuth: () => pageAuth }));
-vi.mock('@/social/social-api', () => ({ socialApi: { timeline: vi.fn().mockResolvedValue({ items: [], nextCursor: null }), explore: vi.fn().mockResolvedValue({ items: [], nextCursor: null }), bookmarks: vi.fn().mockResolvedValue({ items: [], nextCursor: null }) } }));
+vi.mock('@/social/social-api', () => ({ socialApi: { timeline: vi.fn().mockResolvedValue({ items: [], nextCursor: null }), explore: vi.fn().mockResolvedValue({ items: [], nextCursor: null }), bookmarks: vi.fn().mockResolvedValue({ items: [], nextCursor: null }), userPosts: vi.fn().mockResolvedValue({ items: [], nextCursor: null }) } }));
+vi.mock('@/profile/profile-api', () => ({ profileApi: { get: vi.fn().mockResolvedValue({ username: 'demo', displayName: 'Demo', bio: null, avatarUrl: null, coverUrl: null, accountType: 'STANDARD', isPrivate: false, followerCount: 0, followingCount: 0, isSelf: false, isFollowing: false }) } }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 describe('W1 static reference pages', () => {
@@ -37,8 +38,8 @@ describe('W1 static reference pages', () => {
 
   it('keeps the W4 profile route honest without fake profile data', async () => {
     render(await ProfilePage({ params: Promise.resolve({ username: 'demo' }) }));
-    expect(screen.getByRole('heading', { name: '@demo' })).toBeVisible();
-    expect(screen.getByText(/W4 kapsamında/)).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Demo' })).toBeVisible();
+    expect(screen.getByText('@demo')).toBeVisible();
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/MODERATOR|ADMIN/u);
   });

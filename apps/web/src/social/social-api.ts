@@ -1,5 +1,6 @@
 import type { User } from 'firebase/auth';
 import { apiFetch } from '@/lib/api-client';
+import type { ReportInput } from '@/profile/types';
 import type { AccountType, PostMediaType, PostPage, PostViewModel } from './types';
 
 interface PostDto {
@@ -10,7 +11,7 @@ interface PostDto {
 interface PostListDto { items: PostDto[]; nextCursor: string | null }
 interface UploadIntent { uploadId: string; uploadUrl: string; method: 'PUT'; headers: Record<string, string>; expiresAt: string }
 
-function mapPost(post: PostDto): PostViewModel {
+export function mapPost(post: PostDto): PostViewModel {
   return { id: post.id, content: post.content, author: post.author,
     media: [...post.media].sort((a, b) => a.sortOrder - b.sortOrder).map((media) => ({ id: media.id, type: media.mediaType, url: media.url, mimeType: media.mimeType, width: media.width, height: media.height, durationMs: media.durationMs })),
     likeCount: Math.max(0, post.likeCount), isLiked: post.isLiked, isBookmarked: post.isBookmarked, createdAt: post.createdAt };
@@ -27,6 +28,7 @@ export const socialApi = {
   timeline: (user: User, cursor?: string) => list(user, '/v1/feed', cursor),
   explore: (user: User, cursor?: string) => list(user, '/v1/explore/posts', cursor),
   bookmarks: (user: User, cursor?: string) => list(user, '/v1/me/bookmarks', cursor),
+  userPosts: (user: User, username: string, cursor?: string) => list(user, `/v1/users/${encodeURIComponent(username)}/posts`, cursor),
   async createPost(user: User, content: string, mediaUploadIds: string[] = []): Promise<PostViewModel> {
     return mapPost(await apiFetch<PostDto>(user, '/v1/posts', { method: 'POST', body: JSON.stringify({ content: content.trim() || undefined, mediaUploadIds: mediaUploadIds.length ? mediaUploadIds : undefined }) }));
   },
@@ -34,6 +36,7 @@ export const socialApi = {
   unlike: (user: User, postId: string) => apiFetch<void>(user, `/v1/posts/${postId}/like`, { method: 'DELETE' }),
   bookmark: (user: User, postId: string) => apiFetch<void>(user, `/v1/posts/${postId}/bookmark`, { method: 'POST' }),
   unbookmark: (user: User, postId: string) => apiFetch<void>(user, `/v1/posts/${postId}/bookmark`, { method: 'DELETE' }),
+  reportPost: (user: User, postId: string, input: ReportInput) => apiFetch<void>(user, `/v1/posts/${postId}/report`, { method: 'POST', body: JSON.stringify(input) }),
   async uploadImage(user: User, file: File): Promise<string> {
     const intent = await apiFetch<UploadIntent>(user, '/v1/media/uploads', { method: 'POST', body: JSON.stringify({ mediaType: 'IMAGE', mimeType: file.type, sizeBytes: file.size }) });
     try {

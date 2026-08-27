@@ -12,4 +12,6 @@
 - Push tokens and device identifiers are private operational data. Limit their access, never include them in public API projections, and remove invalid tokens through the notification lifecycle.
 - Direct media upload uses short-lived presigned operations. Treat full presigned URLs as credentials: do not persist or log their query strings. The application stores the validated storage key as source of truth.
 - Moderation actions must pass server-side role checks and retain the existing audit trail. Audit records do not justify logging report bodies or secrets in infrastructure logs.
+- Profile, follow, block and report mutations derive the actor from the verified Firebase Bearer identity. The client supplies only the target username or post id and never an actor user id. Public `accountType` badges are presentation metadata, not authorization roles.
+- Block visibility and mutual-follow cleanup remain server-side rules. A blocked profile 404 is rendered without revealing which party initiated the block. Report and block are distinct, explicit operations.
 - Rotate exposed credentials immediately, revoke affected sessions or keys, preserve safe audit evidence, and investigate using request IDs rather than sensitive payloads.
