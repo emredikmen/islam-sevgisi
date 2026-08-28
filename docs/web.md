@@ -1,6 +1,6 @@
 # Web application status
 
-## W4 status
+## W5B status
 
 | Capability | Status |
 | --- | --- |
@@ -15,7 +15,7 @@
 | Bookmarks Listing | IMPLEMENTED |
 | Existing Media Rendering | IMPLEMENTED |
 | Image Composer Upload | IMPLEMENTED |
-| Static Quran Reference | IMPLEMENTED |
+| Static Quran Reference | REPLACED BY REAL INTEGRATION |
 | Static Dhikr Reference | IMPLEMENTED |
 | Static Profile Reference | IMPLEMENTED |
 | Firebase Auth | IMPLEMENTED |
@@ -27,7 +27,7 @@
 | Application User Sync | IMPLEMENTED |
 | Auth Gate Foundation | IMPLEMENTED |
 | Real Feed API | IMPLEMENTED |
-| Other Domain API Integration | NOT IMPLEMENTED |
+| Other Domain API Integration | PARTIAL — Quran implemented |
 | Feed Mutations | IMPLEMENTED |
 | Quran API Integration | IMPLEMENTED |
 | Quran Surah List | IMPLEMENTED |
@@ -35,9 +35,12 @@
 | Canonical Arabic | IMPLEMENTED |
 | Tanzil Attribution | IMPLEMENTED |
 | Translation / Meal | DEFERRED — no verified dataset |
-| Quran Progress | DEFERRED — W5B |
-| Quran Bookmarks | DEFERRED — W5B |
-| Quran Audio | DEFERRED — W5B / production tracks unavailable |
+| Quran Progress | IMPLEMENTED |
+| Continue Reading | IMPLEMENTED |
+| Quran Bookmarks | IMPLEMENTED |
+| Quran Audio Foundation | IMPLEMENTED — production tracks unavailable |
+| Playable Quran Audio | UNAVAILABLE — no populated reciter/source/track data |
+| Quran Audio Source / Rights | DEFERRED — Phase 10B |
 | Juz Navigation | DEFERRED |
 | Dhikr API Integration | NOT IMPLEMENTED |
 | Profile API Integration | IMPLEMENTED |
@@ -55,7 +58,11 @@
 | Search Integration | NOT IMPLEMENTED |
 | Admin UI | NOT IMPLEMENTED |
 
-`apps/web` Next.js App Router ve TypeScript kullanır. Development server `pnpm dev:web` ile `http://localhost:3001` üzerinde açılır. W2 Firebase Web Auth ve application-user lifecycle bağlantısını, W3 ise timeline, explore, bookmarks, post oluşturma, like/bookmark ve doğrudan görsel yükleme akışını sağlar. Quran, Dhikr ve diğer domainlerin W1 presentation fixture’ları henüz domain API çağrısı yapmaz. `/dev/design-system` geliştirme vitrinidir ve ana navigasyonda yayınlanmaz.
+`apps/web` Next.js App Router ve TypeScript kullanır. Development server `pnpm dev:web` ile `http://localhost:3001` üzerinde açılır. W2 Firebase Web Auth ve application-user lifecycle bağlantısını, W3 ise timeline, explore, bookmarks, post oluşturma, like/bookmark ve doğrudan görsel yükleme akışını sağlar. Quran route'u gerçek domain API'lerini kullanır; Dhikr ve diğer kalan W1 presentation fixture'ları henüz domain API çağrısı yapmaz. `/dev/design-system` geliştirme vitrinidir ve ana navigasyonda yayınlanmaz.
+
+Quran okuma konumu yalnız kullanıcının ayet üzerindeki “Burada kaldım” eylemiyle güncellenir; scroll sırasında mutation gönderilmez. Continue Reading gerçek kaydedilmiş sure/ayet konumuna `/quran?surah=N&ayah=N` ile gider. Quran bookmark'ları current authenticated actor'a aittir, cursor sayfaları deduplicate edilerek yüklenir ve mutation sırasında ayet başına tek istek çalışır. Canonical Arabic okuma, progress/bookmark/audio alt istekleri başarısız olsa da kullanılabilir kalır.
+
+Quran audio API ve oynatılabilir backend `playbackUrl` sözleşmesi entegredir. Local production-baseline tablolarında reciter, source ve track bulunmadığından arayüz dürüst unavailable durumu gösterir; gerçek track dönmedikçe player veya URL üretilmez. Translation/meal doğrulanmış dataset olmadığı için kapalıdır. Audio kaynak ve kullanım hakları Phase 10B kapsamında beklemektedir.
 
 Public okuma deneyimi ilk açılışta zorunlu kimlik oluşturmaz. Anonymous Firebase oturumu yalnız kullanıcı açıkça misafir devam etmek istediğinde oluşturulur ve local Firebase persistence ile restore edilir. Giriş/çıkış sonrası yeni anonymous UID otomatik üretilmez.
 
@@ -67,7 +74,7 @@ Backend feed ve explore endpointleri doğrulanmış Firebase identity istediği 
 - W3: Feed & Social API Integration — implemented
 - W4: Profiles + Follow/Block/Report — implemented
 - W5A: Quran Reading Foundation — implemented
-- W5B: Quran progress, bookmarks and later verified capabilities
+- W5B: Quran progress, bookmarks, continue reading and audio availability — implemented
 - W6: Dhikr
 - W7: Prayer Times + Qibla
 - W8: Hadith UI

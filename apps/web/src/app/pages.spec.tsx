@@ -10,7 +10,7 @@ const pageAuth = vi.hoisted(() => ({ status: 'ready', firebaseUser: { uid: 'safe
 vi.mock('@/auth/auth-provider', () => ({ useAuth: () => pageAuth, useOptionalAuth: () => pageAuth }));
 vi.mock('@/social/social-api', () => ({ socialApi: { timeline: vi.fn().mockResolvedValue({ items: [], nextCursor: null }), explore: vi.fn().mockResolvedValue({ items: [], nextCursor: null }), bookmarks: vi.fn().mockResolvedValue({ items: [], nextCursor: null }), userPosts: vi.fn().mockResolvedValue({ items: [], nextCursor: null }) } }));
 vi.mock('@/profile/profile-api', () => ({ profileApi: { get: vi.fn().mockResolvedValue({ username: 'demo', displayName: 'Demo', bio: null, avatarUrl: null, coverUrl: null, accountType: 'STANDARD', isPrivate: false, followerCount: 0, followingCount: 0, isSelf: false, isFollowing: false }) } }));
-vi.mock('@/quran/quran-api', () => ({ quranApi: { listSurahs: vi.fn().mockResolvedValue([]), getSurah: vi.fn() } }));
+vi.mock('@/quran/quran-api', () => ({ quranApi: { listSurahs: vi.fn().mockResolvedValue([]), getSurah: vi.fn(), getProgress: vi.fn().mockResolvedValue({ progress: null }), getBookmarks: vi.fn().mockResolvedValue({ items: [], nextCursor: null, translationSource: null }), getReciters: vi.fn().mockResolvedValue({ items: [] }), getAudioTracks: vi.fn().mockResolvedValue({ surahNumber: 1, items: [] }) } }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 describe('W1 static reference pages', () => {
