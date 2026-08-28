@@ -14,7 +14,7 @@ Implemented:
 
 Predefined dataset: **CORE V1 IMPORTED**. It contains five reviewed short dhikr formulas, with bibliographic provenance based on Müslim 591, Müslim 597, and official corroboration from the T.C. Diyanet İşleri Başkanlığı Din İşleri Yüksek Kurulu. Meaning/translation is **NOT INCLUDED**. Additional predefined content **REQUIRES REVIEW**. Custom entries remain private user-generated content and are explicitly returned as `CUSTOM`.
 
-Recommended counts are **not** modeled as a property of a dhikr. The existing goal is a personal target, not a religious recommendation. Counts and context require a future Dhikr Routine/Preset model with ordered items and separate provenance.
+Recommended counts are **not** modeled as a property of a dhikr. The existing goal is a personal target, not a religious recommendation. Reviewed counts and context are modeled by the separate Dhikr Routine/Preset model with ordered items and separate provenance.
 
 Routine/Preset dataset: **CORE V1 IMPORTED**.
 
@@ -25,4 +25,4 @@ These routines represent only the currently reviewed content scope; neither clai
 
 Counter operations use `(user_id, operation_id)` uniqueness. An exact retry is a no-op success; reusing the ID with another dhikr or increment is an integrity conflict. Reset changes only the manually controlled current counter. It never decreases lifetime count, and reaching a target never resets automatically.
 
-Not implemented: reminders, push notifications, daily reset semantics, timezone logic, streaks, calendar/statistics, achievements, social features, audio, scheduling, Redis, or BullMQ.
+Dhikr reminder definitions are implemented in the notification module with private ownership, local wall-clock time, IANA timezone, and weekday selection. Actual push delivery, sender, scheduler, daily reset semantics, streaks, calendar/statistics, achievements, social features, audio, Redis, and BullMQ are not implemented.

@@ -11,6 +11,7 @@ vi.mock('@/auth/auth-provider', () => ({ useAuth: () => pageAuth, useOptionalAut
 vi.mock('@/social/social-api', () => ({ socialApi: { timeline: vi.fn().mockResolvedValue({ items: [], nextCursor: null }), explore: vi.fn().mockResolvedValue({ items: [], nextCursor: null }), bookmarks: vi.fn().mockResolvedValue({ items: [], nextCursor: null }), userPosts: vi.fn().mockResolvedValue({ items: [], nextCursor: null }) } }));
 vi.mock('@/profile/profile-api', () => ({ profileApi: { get: vi.fn().mockResolvedValue({ username: 'demo', displayName: 'Demo', bio: null, avatarUrl: null, coverUrl: null, accountType: 'STANDARD', isPrivate: false, followerCount: 0, followingCount: 0, isSelf: false, isFollowing: false }) } }));
 vi.mock('@/quran/quran-api', () => ({ quranApi: { listSurahs: vi.fn().mockResolvedValue([]), getSurah: vi.fn(), getProgress: vi.fn().mockResolvedValue({ progress: null }), getBookmarks: vi.fn().mockResolvedValue({ items: [], nextCursor: null, translationSource: null }), getReciters: vi.fn().mockResolvedValue({ items: [] }), getAudioTracks: vi.fn().mockResolvedValue({ surahNumber: 1, items: [] }) } }));
+vi.mock('@/dhikr/dhikr-api', () => ({ dhikrApi: { predefined: vi.fn().mockResolvedValue({ items: [] }), personalized: vi.fn().mockResolvedValue({ items: [] }), routines: vi.fn().mockResolvedValue({ items: [] }), reminders: vi.fn().mockResolvedValue({ items: [] }) } }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 describe('W1 static reference pages', () => {
@@ -29,12 +30,13 @@ describe('W1 static reference pages', () => {
     expect(await screen.findByText('Henüz burada bir paylaşım yok.')).toBeVisible();
   });
 
-  it('renders Quran and Dhikr reference pages', () => {
+  it('renders Quran and Dhikr integrated pages', async () => {
     const { rerender } = render(<QuranPage />);
     expect(screen.getByRole('heading', { name: 'Kur’an-ı Kerim' })).toBeVisible();
     expect(screen.queryByText(/meal olan Allah/iu)).not.toBeInTheDocument();
     rerender(<DhikrPage />);
     expect(screen.getByRole('heading', { name: 'Zikir' })).toBeVisible();
+    expect(await screen.findByText('Gösterilebilecek doğrulanmış zikir bulunamadı.')).toBeVisible();
   });
 
   it('keeps the W4 profile route honest without fake profile data', async () => {

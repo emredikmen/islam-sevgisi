@@ -1,6 +1,6 @@
 # Web application status
 
-## W5B status
+## W6 status
 
 | Capability | Status |
 | --- | --- |
@@ -16,7 +16,7 @@
 | Existing Media Rendering | IMPLEMENTED |
 | Image Composer Upload | IMPLEMENTED |
 | Static Quran Reference | REPLACED BY REAL INTEGRATION |
-| Static Dhikr Reference | IMPLEMENTED |
+| Static Dhikr Reference | REPLACED BY REAL INTEGRATION |
 | Static Profile Reference | IMPLEMENTED |
 | Firebase Auth | IMPLEMENTED |
 | Anonymous Guest Session | IMPLEMENTED |
@@ -42,7 +42,15 @@
 | Playable Quran Audio | UNAVAILABLE — no populated reciter/source/track data |
 | Quran Audio Source / Rights | DEFERRED — Phase 10B |
 | Juz Navigation | DEFERRED |
-| Dhikr API Integration | NOT IMPLEMENTED |
+| Dhikr Catalog | IMPLEMENTED |
+| Dhikr Counting / Progress | IMPLEMENTED |
+| Personal Dhikr Goals | IMPLEMENTED |
+| Private Custom Dhikr | IMPLEMENTED |
+| Verified Dhikr Routines | IMPLEMENTED |
+| Routine Persistent Session | NOT IMPLEMENTED — no backend contract |
+| Dhikr Reminder Definitions | IMPLEMENTED |
+| Reminder Push Delivery | NOT IMPLEMENTED — Phase 11B |
+| Gamification / Streaks | NOT IMPLEMENTED BY DESIGN |
 | Profile API Integration | IMPLEMENTED |
 | Public Profiles | IMPLEMENTED |
 | Profile Posts | IMPLEMENTED |
@@ -64,6 +72,12 @@ Quran okuma konumu yalnız kullanıcının ayet üzerindeki “Burada kaldım”
 
 Quran audio API ve oynatılabilir backend `playbackUrl` sözleşmesi entegredir. Local production-baseline tablolarında reciter, source ve track bulunmadığından arayüz dürüst unavailable durumu gösterir; gerçek track dönmedikçe player veya URL üretilmez. Translation/meal doğrulanmış dataset olmadığı için kapalıdır. Audio kaynak ve kullanım hakları Phase 10B kapsamında beklemektedir.
 
+Dhikr route'u gerçek verified catalog, personalized progress, private custom content, personal goals, verified routines ve reminder-definition API'lerini kullanır. Sayaç her kullanıcı eylemi için ayrı UUID üretir, hızlı tıklamaları sırayla gönderir ve başarısız aynı logical action retry'ında UUID'yi değiştirmez. Optimistic sayı, pending işlem etiketiyle persisted durumdan ayrılır. Reminder günleri Monday bit 0–Sunday bit 6 sırasıyla merkezi helper üzerinden normalize edilir ve browser IANA timezone başlangıç değeri kullanılır. Gerçek push sender/scheduler bulunmadığından reminder kaydı delivery garantisi vermez.
+
+Dhikr içerik modeli şu ayrımı korur: `dhikr identity != routine repetition count != personal goal`. Verified routine tekrarları yalnız rutin detayında; kullanıcı hedefleri yalnız “Kişisel hedef” etiketiyle gösterilir. Custom kullanıcı metni “Kişisel” olarak ayrılır ve verified kaynak iddiası taşımaz. Gamification, streak, reward claim ve yeni dini içerik W6 kapsamında yoktur.
+
+Backend reset sözleşmesi API istemcisinde desteklenir; W6 arayüzünde reset eylemi bilinçli olarak sunulmaz. Rutin oturumu/progress persistence için backend sözleşmesi bulunmadığından arayüz completion kaydı varmış gibi davranmaz.
+
 Public okuma deneyimi ilk açılışta zorunlu kimlik oluşturmaz. Anonymous Firebase oturumu yalnız kullanıcı açıkça misafir devam etmek istediğinde oluşturulur ve local Firebase persistence ile restore edilir. Giriş/çıkış sonrası yeni anonymous UID otomatik üretilmez.
 
 Backend feed ve explore endpointleri doğrulanmış Firebase identity istediği için unauthenticated web ziyaretçisi otomatik guest yapılmaz; açık bir devam/giriş durumu görür. Authenticated GUEST timeline ve explore okuyabilir. Create, like, bookmark, bookmarks listesi ve media upload server-side REGISTERED kurallarıyla korunur.
@@ -75,7 +89,7 @@ Backend feed ve explore endpointleri doğrulanmış Firebase identity istediği 
 - W4: Profiles + Follow/Block/Report — implemented
 - W5A: Quran Reading Foundation — implemented
 - W5B: Quran progress, bookmarks, continue reading and audio availability — implemented
-- W6: Dhikr
+- W6: Dhikr Web Integration — implemented
 - W7: Prayer Times + Qibla
 - W8: Hadith UI
 - W9: Search
