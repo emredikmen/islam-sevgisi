@@ -1,6 +1,6 @@
 # Web application status
 
-## W7 status
+## W8 status
 
 | Capability | Status |
 | --- | --- |
@@ -27,7 +27,7 @@
 | Application User Sync | IMPLEMENTED |
 | Auth Gate Foundation | IMPLEMENTED |
 | Real Feed API | IMPLEMENTED |
-| Other Domain API Integration | PARTIAL — Quran, Dhikr, Prayer/Qibla implemented |
+| Other Domain API Integration | PARTIAL — Quran, Dhikr, Prayer/Qibla, Hadith implemented |
 | Feed Mutations | IMPLEMENTED |
 | Quran API Integration | IMPLEMENTED |
 | Quran Surah List | IMPLEMENTED |
@@ -73,7 +73,16 @@
 | Diyanet Provider | EXTERNAL ACCESS PENDING — Phase 8B |
 | Fake Prayer Fallback | NOT IMPLEMENTED BY DESIGN |
 | Prayer Reminders | NOT IMPLEMENTED |
-| Hadith Integration | NOT IMPLEMENTED |
+| Hadith Web UI | IMPLEMENTED |
+| Hadith Backend Integration | IMPLEMENTED |
+| Hadith Dataset | UNAVAILABLE — no imported content |
+| Hadith Original Text | IMPLEMENTED WHEN DATASET AVAILABLE |
+| Hadith Translation | ONLY ACTUAL IMPORTED DATA |
+| Hadith Bookmark List | IMPLEMENTED |
+| Hadith Bookmark Mutation UI | DEFERRED — response DTO lacks Hadith ID |
+| Hadith Authenticity Inference | NOT IMPLEMENTED BY DESIGN |
+| Hadith Recommendations | NOT IMPLEMENTED BY DESIGN |
+| Hadith Source / License | PENDING — Phase 9B |
 | Search Integration | NOT IMPLEMENTED |
 | Admin UI | NOT IMPLEMENTED |
 
@@ -91,6 +100,8 @@ Backend reset sözleşmesi API istemcisinde desteklenir; W6 arayüzünde reset e
 
 Prayer/Qibla route'u konum iznini yalnız açık kullanıcı eylemiyle ister ve koordinatları browser storage, URL route state veya loglara yazmaz. Yerel takvim tarihi ve browser IANA timezone günlük/range isteklerinde kullanılır. Qibla değeri backend'in gerçek great-circle hesabından gelir ve sabit bearing olarak sunulur; canlı cihaz pusulası iddiası yoktur. Diyanet adapter'ı Phase 8B resmi erişimini beklediği için prayer-time istekleri kontrollü unavailable durumu gösterir; statik veya üçüncü taraf fallback üretilmez.
 
+Hadith route'u collection, book, topic, source-aware list/detail ve private bookmark-list endpointlerini gerçek backend sözleşmesiyle kullanır. Local dataset boş olduğunda bağlantı hatası yerine kaynak/lisans bekleyen dürüst unavailable durumu gösterilir. Orijinal metin ve çeviri yalnız response içinde bulunduğunda düz metin olarak render edilir; grading, açıklama, öneri veya çeviri üretilmez. Bookmark add/remove endpointleri mevcut olsa da public Hadith response DTO mutation için gereken internal Hadith ID'yi sunmadığından W8 mutation UI açılmaz.
+
 Public okuma deneyimi ilk açılışta zorunlu kimlik oluşturmaz. Anonymous Firebase oturumu yalnız kullanıcı açıkça misafir devam etmek istediğinde oluşturulur ve local Firebase persistence ile restore edilir. Giriş/çıkış sonrası yeni anonymous UID otomatik üretilmez.
 
 Backend feed ve explore endpointleri doğrulanmış Firebase identity istediği için unauthenticated web ziyaretçisi otomatik guest yapılmaz; açık bir devam/giriş durumu görür. Authenticated GUEST timeline ve explore okuyabilir. Create, like, bookmark, bookmarks listesi ve media upload server-side REGISTERED kurallarıyla korunur.
@@ -104,7 +115,7 @@ Backend feed ve explore endpointleri doğrulanmış Firebase identity istediği 
 - W5B: Quran progress, bookmarks, continue reading and audio availability — implemented
 - W6: Dhikr Web Integration — implemented
 - W7: Prayer Times + Qibla — implemented; real provider external access pending
-- W8: Hadith UI
+- W8: Hadith Web Integration — implemented; dataset/source-license pending
 - W9: Search
 - W10: Notification Preferences / Reminder UI
 - W11: Moderation/Admin UI

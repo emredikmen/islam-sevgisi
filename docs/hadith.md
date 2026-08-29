@@ -10,4 +10,8 @@ Bookmarks are private and owned through the server-resolved Firebase identity to
 
 Phase 9B: **VERIFIED SOURCE + LICENSE + IMPORT PIPELINE**. It requires reviewed provenance, licensing evidence, manifests, checksums, validation, dry-run support, and a transactional idempotent importer before any religious content is loaded.
 
+W8 web integration uses the authenticated collection, book, topic, source-aware list/detail, and private bookmark-list contracts. A successful empty collection response is rendered as content unavailable rather than as a network failure. Original text is rendered exactly as plain RTL text when supplied; translations are rendered only from an actual selected/default translation source. The web client never infers grading, narrator, authenticity, explanation, or recommendation.
+
+Bookmark ownership remains private and server-derived. Although add/remove endpoints exist, the current public list/detail DTO omits the internal Hadith ID required by those mutation paths. W8 therefore exposes the private saved list but intentionally does not fabricate an ID or enable unsafe add/remove controls. Closing that contract gap requires a separately reviewed backend change.
+
 Phase 8B remains **BLOCKED / EXTERNAL ACCESS PENDING**: official Diyanet Awqat Salah agreement and credentials are required.
