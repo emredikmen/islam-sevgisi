@@ -19,10 +19,11 @@ describe('domain presentation components', () => {
     expect(screen.getByRole('img', { name: 'Paylaşım görseli' })).toBeVisible();
   });
 
-  it('labels prayer times as non-authoritative demo data', () => {
+  it('keeps the home prayer panel honest while the provider is unavailable', () => {
     render(<PrayerTimesCard />);
-    expect(screen.getByText('Demo')).toBeVisible();
-    expect(screen.getByText(/gerçek vakitler W7/)).toBeVisible();
+    expect(screen.getByText('Sağlayıcı bekleniyor')).toBeVisible();
+    expect(screen.getByText(/gerçek vakit sağlayıcısı henüz kullanıma hazır değil/i)).toBeVisible();
+    expect(document.body.textContent).not.toMatch(/\d{2}:\d{2}/u);
   });
 
   it('keeps Quran meal, juz, and audio unavailable without fabricated text', () => {

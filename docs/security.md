@@ -13,5 +13,6 @@
 - Direct media upload uses short-lived presigned operations. Treat full presigned URLs as credentials: do not persist or log their query strings. The application stores the validated storage key as source of truth.
 - Moderation actions must pass server-side role checks and retain the existing audit trail. Audit records do not justify logging report bodies or secrets in infrastructure logs.
 - Profile, follow, block and report mutations derive the actor from the verified Firebase Bearer identity. The client supplies only the target username or post id and never an actor user id. Public `accountType` badges are presentation metadata, not authorization roles.
+- Browser geolocation is requested only after explicit user action. Precise coordinates used for Prayer/Qibla requests remain in transient component memory and are not copied into browser storage, analytics, application logs, or rendered UI. Provider credentials remain server-only.
 - Block visibility and mutual-follow cleanup remain server-side rules. A blocked profile 404 is rendered without revealing which party initiated the block. Report and block are distinct, explicit operations.
 - Rotate exposed credentials immediately, revoke affected sessions or keys, preserve safe audit evidence, and investigate using request IDs rather than sensitive payloads.

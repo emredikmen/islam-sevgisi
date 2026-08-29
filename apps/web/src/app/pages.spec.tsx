@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 import FeedPage from './page';
 import QuranPage from './quran/page';
 import DhikrPage from './dhikr/page';
+import PrayerTimesPage from './prayer-times/page';
 import ProfilePage from './profile/[username]/page';
 
 const pageAuth = vi.hoisted(() => ({ status: 'ready', firebaseUser: { uid: 'safe-test' }, applicationUser: { userType: 'GUEST', status: 'ACTIVE', profile: null }, isRegistered: false, isGuest: true, error: null, refreshApplicationUser: vi.fn() }));
@@ -12,6 +13,7 @@ vi.mock('@/social/social-api', () => ({ socialApi: { timeline: vi.fn().mockResol
 vi.mock('@/profile/profile-api', () => ({ profileApi: { get: vi.fn().mockResolvedValue({ username: 'demo', displayName: 'Demo', bio: null, avatarUrl: null, coverUrl: null, accountType: 'STANDARD', isPrivate: false, followerCount: 0, followingCount: 0, isSelf: false, isFollowing: false }) } }));
 vi.mock('@/quran/quran-api', () => ({ quranApi: { listSurahs: vi.fn().mockResolvedValue([]), getSurah: vi.fn(), getProgress: vi.fn().mockResolvedValue({ progress: null }), getBookmarks: vi.fn().mockResolvedValue({ items: [], nextCursor: null, translationSource: null }), getReciters: vi.fn().mockResolvedValue({ items: [] }), getAudioTracks: vi.fn().mockResolvedValue({ surahNumber: 1, items: [] }) } }));
 vi.mock('@/dhikr/dhikr-api', () => ({ dhikrApi: { predefined: vi.fn().mockResolvedValue({ items: [] }), personalized: vi.fn().mockResolvedValue({ items: [] }), routines: vi.fn().mockResolvedValue({ items: [] }), reminders: vi.fn().mockResolvedValue({ items: [] }) } }));
+vi.mock('@/prayer/prayer-api', () => ({ prayerApi: { daily: vi.fn(), range: vi.fn(), qibla: vi.fn() } }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 describe('W1 static reference pages', () => {
@@ -37,6 +39,13 @@ describe('W1 static reference pages', () => {
     rerender(<DhikrPage />);
     expect(screen.getByRole('heading', { name: 'Zikir' })).toBeVisible();
     expect(await screen.findByText('Gösterilebilecek doğrulanmış zikir bulunamadı.')).toBeVisible();
+  });
+
+  it('renders the real prayer and qibla location entry without fake times', () => {
+    render(<PrayerTimesPage />);
+    expect(screen.getByRole('heading', { name: 'Namaz Vakitleri & Kıble' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Konumumu Kullan' })).toBeVisible();
+    expect(document.body.textContent).not.toMatch(/05:42|07:10|13:18|16:54|19:31|20:52/u);
   });
 
   it('keeps the W4 profile route honest without fake profile data', async () => {

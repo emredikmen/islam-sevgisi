@@ -1,6 +1,6 @@
 # Web application status
 
-## W6 status
+## W7 status
 
 | Capability | Status |
 | --- | --- |
@@ -27,7 +27,7 @@
 | Application User Sync | IMPLEMENTED |
 | Auth Gate Foundation | IMPLEMENTED |
 | Real Feed API | IMPLEMENTED |
-| Other Domain API Integration | PARTIAL — Quran implemented |
+| Other Domain API Integration | PARTIAL — Quran, Dhikr, Prayer/Qibla implemented |
 | Feed Mutations | IMPLEMENTED |
 | Quran API Integration | IMPLEMENTED |
 | Quran Surah List | IMPLEMENTED |
@@ -61,12 +61,23 @@
 | User Report | IMPLEMENTED |
 | Post Report | IMPLEMENTED |
 | Profile Media | DEFERRED — no dedicated backend contract |
-| Prayer Times Integration | NOT IMPLEMENTED |
+| Qibla Calculation | IMPLEMENTED |
+| Calculated Qibla Bearing | IMPLEMENTED |
+| Live Device Compass | NOT IMPLEMENTED |
+| Browser Location Flow | IMPLEMENTED |
+| Location Persistence | NOT IMPLEMENTED BY DESIGN |
+| Location Logging | NOT ALLOWED |
+| Prayer Times UI | IMPLEMENTED |
+| Prayer Times Range UI | IMPLEMENTED |
+| Prayer Times Real Provider | UNAVAILABLE — external access pending |
+| Diyanet Provider | EXTERNAL ACCESS PENDING — Phase 8B |
+| Fake Prayer Fallback | NOT IMPLEMENTED BY DESIGN |
+| Prayer Reminders | NOT IMPLEMENTED |
 | Hadith Integration | NOT IMPLEMENTED |
 | Search Integration | NOT IMPLEMENTED |
 | Admin UI | NOT IMPLEMENTED |
 
-`apps/web` Next.js App Router ve TypeScript kullanır. Development server `pnpm dev:web` ile `http://localhost:3001` üzerinde açılır. W2 Firebase Web Auth ve application-user lifecycle bağlantısını, W3 ise timeline, explore, bookmarks, post oluşturma, like/bookmark ve doğrudan görsel yükleme akışını sağlar. Quran route'u gerçek domain API'lerini kullanır; Dhikr ve diğer kalan W1 presentation fixture'ları henüz domain API çağrısı yapmaz. `/dev/design-system` geliştirme vitrinidir ve ana navigasyonda yayınlanmaz.
+`apps/web` Next.js App Router ve TypeScript kullanır. Development server `pnpm dev:web` ile `http://localhost:3001` üzerinde açılır. W2 Firebase Web Auth ve application-user lifecycle bağlantısını, W3 ise timeline, explore, bookmarks, post oluşturma, like/bookmark ve doğrudan görsel yükleme akışını sağlar. Quran, Dhikr ve Prayer/Qibla route'ları gerçek domain API'lerini kullanır. `/dev/design-system` geliştirme vitrinidir ve ana navigasyonda yayınlanmaz.
 
 Quran okuma konumu yalnız kullanıcının ayet üzerindeki “Burada kaldım” eylemiyle güncellenir; scroll sırasında mutation gönderilmez. Continue Reading gerçek kaydedilmiş sure/ayet konumuna `/quran?surah=N&ayah=N` ile gider. Quran bookmark'ları current authenticated actor'a aittir, cursor sayfaları deduplicate edilerek yüklenir ve mutation sırasında ayet başına tek istek çalışır. Canonical Arabic okuma, progress/bookmark/audio alt istekleri başarısız olsa da kullanılabilir kalır.
 
@@ -77,6 +88,8 @@ Dhikr route'u gerçek verified catalog, personalized progress, private custom co
 Dhikr içerik modeli şu ayrımı korur: `dhikr identity != routine repetition count != personal goal`. Verified routine tekrarları yalnız rutin detayında; kullanıcı hedefleri yalnız “Kişisel hedef” etiketiyle gösterilir. Custom kullanıcı metni “Kişisel” olarak ayrılır ve verified kaynak iddiası taşımaz. Gamification, streak, reward claim ve yeni dini içerik W6 kapsamında yoktur.
 
 Backend reset sözleşmesi API istemcisinde desteklenir; W6 arayüzünde reset eylemi bilinçli olarak sunulmaz. Rutin oturumu/progress persistence için backend sözleşmesi bulunmadığından arayüz completion kaydı varmış gibi davranmaz.
+
+Prayer/Qibla route'u konum iznini yalnız açık kullanıcı eylemiyle ister ve koordinatları browser storage, URL route state veya loglara yazmaz. Yerel takvim tarihi ve browser IANA timezone günlük/range isteklerinde kullanılır. Qibla değeri backend'in gerçek great-circle hesabından gelir ve sabit bearing olarak sunulur; canlı cihaz pusulası iddiası yoktur. Diyanet adapter'ı Phase 8B resmi erişimini beklediği için prayer-time istekleri kontrollü unavailable durumu gösterir; statik veya üçüncü taraf fallback üretilmez.
 
 Public okuma deneyimi ilk açılışta zorunlu kimlik oluşturmaz. Anonymous Firebase oturumu yalnız kullanıcı açıkça misafir devam etmek istediğinde oluşturulur ve local Firebase persistence ile restore edilir. Giriş/çıkış sonrası yeni anonymous UID otomatik üretilmez.
 
@@ -90,7 +103,7 @@ Backend feed ve explore endpointleri doğrulanmış Firebase identity istediği 
 - W5A: Quran Reading Foundation — implemented
 - W5B: Quran progress, bookmarks, continue reading and audio availability — implemented
 - W6: Dhikr Web Integration — implemented
-- W7: Prayer Times + Qibla
+- W7: Prayer Times + Qibla — implemented; real provider external access pending
 - W8: Hadith UI
 - W9: Search
 - W10: Notification Preferences / Reminder UI
