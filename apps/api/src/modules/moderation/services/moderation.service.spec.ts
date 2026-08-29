@@ -1,9 +1,9 @@
 import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
-import { ReportStatus, UserType } from '@islam-sevgisi/shared';
+import { ReportStatus } from '@islam-sevgisi/shared';
 import { AuthorizationRole, ModerationConflictError } from '../moderation.types';
 import { ModerationService } from './moderation.service';
 const identity={firebaseUid:'uid',signInProvider:'password',isAnonymous:false};
-const setup=()=>{const repository={roles:jest.fn().mockResolvedValue([AuthorizationRole.MODERATOR]),listReports:jest.fn().mockResolvedValue([]),detail:jest.fn(),claim:jest.fn(),release:jest.fn(),finalize:jest.fn(),moderatePost:jest.fn(),moderateUser:jest.fn(),listAudit:jest.fn().mockResolvedValue([])};const users={requireActiveRegisteredByFirebaseUid:jest.fn().mockResolvedValue({id:'actor',userType:UserType.REGISTERED})};return{service:new ModerationService(repository as never,users as never),repository,users};};
+const setup=()=>{const repository={roles:jest.fn().mockResolvedValue([AuthorizationRole.MODERATOR]),listReports:jest.fn().mockResolvedValue([]),detail:jest.fn(),claim:jest.fn(),release:jest.fn(),finalize:jest.fn(),moderatePost:jest.fn(),moderateUser:jest.fn(),listAudit:jest.fn().mockResolvedValue([])};const authorization={actor:jest.fn().mockResolvedValue({id:'actor',roles:[AuthorizationRole.MODERATOR]})};return{service:new ModerationService(repository as never,authorization as never),repository,authorization};};
 describe('ModerationService',()=>{
   it('uses oldest-first limit plus one queue',async()=>{const{service,repository}=setup();await service.reports(identity,{status:ReportStatus.PENDING,limit:20});expect(repository.listReports).toHaveBeenCalledWith(expect.objectContaining({status:ReportStatus.PENDING}),21,undefined);});
   it('returns report detail and hides missing',async()=>{const{service,repository}=setup();repository.detail.mockResolvedValue({id:'report'});await expect(service.report(identity,'report')).resolves.toEqual({id:'report'});repository.detail.mockResolvedValue(undefined);await expect(service.report(identity,'missing')).rejects.toBeInstanceOf(NotFoundException);});

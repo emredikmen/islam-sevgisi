@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiForbiddenResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiForbiddenResponse, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { CurrentIdentity } from '../../auth/current-identity.decorator';
 import { FirebaseAuthGuard } from '../../auth/firebase-auth.guard';
 import { AuthenticatedIdentity } from '../../auth/models/authenticated-identity';
@@ -7,6 +7,8 @@ import { ModerationRoleGuard } from '../authorization/moderation-role.guard';
 import { RequireRoles } from '../authorization/require-roles.decorator';
 import { AuditQueryDto, ModerationActionDto, ModerationNoteDto, ModerationReportQueryDto, PostIdParamDto, ReportIdParamDto, UsernameParamDto } from '../dto/moderation.dto';
 import { AuthorizationRole } from '../moderation.types';
+import { ModerationAuthorizationService } from '../authorization/moderation-authorization.service';
+import { ModerationCapabilitiesResponseDto } from '../dto/moderation-capabilities-response.dto';
 import { ModerationService } from '../services/moderation.service';
 
 @ApiTags('moderation') @ApiBearerAuth('firebase-auth') @UseGuards(FirebaseAuthGuard,ModerationRoleGuard) @RequireRoles(AuthorizationRole.MODERATOR,AuthorizationRole.ADMIN) @ApiForbiddenResponse({description:'Database-backed moderation role required'}) @Controller({path:'moderation',version:'1'})
@@ -26,3 +28,14 @@ export class ModerationController {
 
 @ApiTags('moderation') @ApiBearerAuth('firebase-auth') @UseGuards(FirebaseAuthGuard,ModerationRoleGuard) @RequireRoles(AuthorizationRole.ADMIN) @Controller({path:'moderation/audit-logs',version:'1'})
 export class ModerationAuditController {constructor(private readonly service:ModerationService){} @Get() @ApiOperation({summary:'List append-only moderation audit records (ADMIN only)'}) @ApiOkResponse() list(@CurrentIdentity() i:AuthenticatedIdentity,@Query() q:AuditQueryDto){return this.service.audit(i,q);}}
+
+@ApiTags('me') @ApiBearerAuth('firebase-auth') @UseGuards(FirebaseAuthGuard) @Controller({path:'me',version:'1'})
+export class ModerationCapabilitiesController {
+  constructor(private readonly authorization: ModerationAuthorizationService) {}
+  @Get('moderation-capabilities')
+  @ApiOperation({summary:'Get current user moderation capabilities',description:'Read-only UX discovery from database-backed roles; moderation endpoints enforce authorization independently.'})
+  @ApiOkResponse({type:ModerationCapabilitiesResponseDto,description:'ACTIVE REGISTERED users without roles receive an empty role list and false capabilities.'})
+  @ApiUnauthorizedResponse({description:'Firebase authentication failed'})
+  @ApiForbiddenResponse({description:'Application account is inactive or registration is required'})
+  capabilities(@CurrentIdentity() identity:AuthenticatedIdentity):Promise<ModerationCapabilitiesResponseDto>{return this.authorization.capabilities(identity);}
+}
