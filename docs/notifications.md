@@ -12,6 +12,10 @@ Dhikr reminders store recurring wall-clock intent as local `HH:mm`, an IANA time
 
 The disabled provider-neutral sender performs no FCM/APNs request. There is no scheduler, cron loop, Redis/BullMQ dependency, outbox, delivery/history table, prayer schedule generation, social/marketing notification, or arbitrary send endpoint.
 
+The web `/settings` route reads effective `DHIKR_REMINDER` and `PRAYER_REMINDER` preferences from the existing API and changes each value only after an explicit user switch action. Missing rows continue to resolve as disabled on the backend. Both authenticated GUEST and REGISTERED application users may manage their own preferences. The client does not send an actor user ID.
+
+Dhikr reminder definitions remain private and continue to use the W6 `/dhikr` CRUD experience; changing the account-level preference does not create, edit or delete a definition. `PRAYER_REMINDER` remains preference-only because no prayer schedule contract exists. The web does not request browser notification permission, register a push device, persist tokens or imply that a saved preference guarantees delivery.
+
 Phase 11B will evaluate a real FCM sender, server credential verification, scheduling/worker architecture, due-reminder calculation, transactional outbox/idempotency, retries, invalid-token deactivation, delivery observability, and real mobile smoke testing. Redis/BullMQ remains an undecided implementation choice.
 
 Existing backlogs remain: Phase 8B is blocked on Diyanet Awqat Salah access; Phase 9B requires verified Hadith source/license research; Phase 10B requires Quran audio source/rights research. Prayer reminder generation additionally depends on Phase 8B.

@@ -1,6 +1,6 @@
 # Web application status
 
-## W9 status
+## W10 status
 
 | Capability | Status |
 | --- | --- |
@@ -90,6 +90,10 @@
 | External Search Service | NONE |
 | Search Personalization | NOT IMPLEMENTED |
 | Application Search History | NO SEPARATE RECORD — URL may remain in browser history |
+| Notification Preferences | IMPLEMENTED — Dhikr and Prayer types |
+| Dhikr Reminder Definitions | IMPLEMENTED — reused W6 management UI |
+| Prayer Reminder Schedule | NOT IMPLEMENTED — no backend contract |
+| Notification Delivery | NOT IMPLEMENTED — no sender/scheduler/browser push |
 | Admin UI | NOT IMPLEMENTED |
 
 `apps/web` Next.js App Router ve TypeScript kullanır. Development server `pnpm dev:web` ile `http://localhost:3001` üzerinde açılır. W2 Firebase Web Auth ve application-user lifecycle bağlantısını, W3 ise timeline, explore, bookmarks, post oluşturma, like/bookmark ve doğrudan görsel yükleme akışını sağlar. Quran, Dhikr ve Prayer/Qibla route'ları gerçek domain API'lerini kullanır. `/dev/design-system` geliştirme vitrinidir ve ana navigasyonda yayınlanmaz.
@@ -110,6 +114,8 @@ Hadith route'u collection, book, topic, source-aware list/detail ve private book
 
 Search route'u mevcut PostgreSQL `GET /v1/search` sözleşmesini kullanır ve USERS, POSTS, QURAN, DHIKR ve HADITH sonuçlarını backend sıralamasını değiştirmeden gruplar. Sorgu yalnız explicit submit ile gönderilir ve reload/back-forward desteği için URL'de tutulur; bu nedenle browser history'de doğal olarak kalabilir. Uygulama ayrıca bir search-history kaydı oluşturmaz, browser storage'a yazmaz ve analytics eklemez. Backend yalnız `hasMore` sağlar; cursor/offset sağlamadığından web limiti 5'ten sözleşmenin üst sınırı 20'ye genişletir ve bundan sonra ek sayfa varmış gibi davranmaz. Dini sonuçlar yalnız backend retrieval çıktısıdır; çeviri, yorum, grading veya öneri üretilmez. Hadith dataset boş olduğu sürece Hadith bölümü doğal olarak sonuç döndürmez.
 
+Settings route'u mevcut notification preference sözleşmesini kullanır. `DHIKR_REMINDER` ve `PRAYER_REMINDER` değerleri backend'in döndürdüğü etkin durumla gösterilir ve yalnız explicit switch değişikliğiyle kaydedilir. Hızlı ardışık değişiklikler tercih türü başına sıraya alınır; son kullanıcı niyeti korunur ve son kayıt başarısız olursa görünüm doğrulanmış değere geri döner. W6 zikir hatırlatma CRUD'ı `/dhikr` altında tek yönetim noktası olarak kalır. Tercih kaydı, hatırlatma tanımı ve gerçek bildirim teslimatı ayrı kavramlardır; sender, scheduler ve browser push bulunmadığından web teslimat iddiası taşımaz.
+
 Public okuma deneyimi ilk açılışta zorunlu kimlik oluşturmaz. Anonymous Firebase oturumu yalnız kullanıcı açıkça misafir devam etmek istediğinde oluşturulur ve local Firebase persistence ile restore edilir. Giriş/çıkış sonrası yeni anonymous UID otomatik üretilmez.
 
 Backend feed ve explore endpointleri doğrulanmış Firebase identity istediği için unauthenticated web ziyaretçisi otomatik guest yapılmaz; açık bir devam/giriş durumu görür. Authenticated GUEST timeline ve explore okuyabilir. Create, like, bookmark, bookmarks listesi ve media upload server-side REGISTERED kurallarıyla korunur.
@@ -125,7 +131,7 @@ Backend feed ve explore endpointleri doğrulanmış Firebase identity istediği 
 - W7: Prayer Times + Qibla — implemented; real provider external access pending
 - W8: Hadith Web Integration — implemented; dataset/source-license pending
 - W9: Search Web Integration — implemented
-- W10: Notification Preferences / Reminder UI
+- W10: Notification Preferences / Reminder UI — implemented; delivery deferred
 - W11: Moderation/Admin UI
 - W12: Responsive QA / Polish
 

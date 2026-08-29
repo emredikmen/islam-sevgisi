@@ -10,6 +10,7 @@
 - Trust forwarded client addresses only through the explicitly configured number of controlled proxy hops. Leave `TRUST_PROXY_HOPS=0` for direct exposure.
 - Public errors contain a safe message and request ID. Unexpected exceptions do not expose stack traces, SQL, internal paths, credentials, tokens, or provider responses.
 - Push tokens and device identifiers are private operational data. Limit their access, never include them in public API projections, and remove invalid tokens through the notification lifecycle.
+- Notification preferences and dhikr reminder definitions derive their owner from the verified Firebase Bearer identity; the client never sends an actor user ID. The web settings flow does not request browser notification permission, register a push device, receive a push token or imply that preference persistence guarantees delivery.
 - Direct media upload uses short-lived presigned operations. Treat full presigned URLs as credentials: do not persist or log their query strings. The application stores the validated storage key as source of truth.
 - Moderation actions must pass server-side role checks and retain the existing audit trail. Audit records do not justify logging report bodies or secrets in infrastructure logs.
 - Profile, follow, block and report mutations derive the actor from the verified Firebase Bearer identity. The client supplies only the target username or post id and never an actor user id. Public `accountType` badges are presentation metadata, not authorization roles.
