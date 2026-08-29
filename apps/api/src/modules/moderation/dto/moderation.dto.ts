@@ -5,6 +5,7 @@ import { ModerationAction } from '../moderation.types';
 export class ReportIdParamDto { @IsUUID('4') reportId!: string }
 export class PostIdParamDto { @IsUUID('4') postId!: string }
 export class UsernameParamDto { @Matches(/^[a-z0-9_]{3,30}$/u) username!: string }
+export class UserIdParamDto { @IsUUID('4') userId!: string }
 export class ModerationReportQueryDto { @IsOptional() @IsEnum(ReportStatus) status: ReportStatus = ReportStatus.PENDING; @IsOptional() @IsEnum(ReportTargetType) targetType?: ReportTargetType; @IsOptional() @IsEnum(ReportReason) reason?: ReportReason; @IsOptional() @IsString() cursor?: string; @Type(() => Number) @IsOptional() @IsInt() @Min(1) @Max(50) limit=20 }
 export class ModerationNoteDto { @IsOptional() @IsString() @MaxLength(2000) note?: string }
 export class ModerationActionDto extends ModerationNoteDto { @IsOptional() @IsUUID('4') reportId?: string }

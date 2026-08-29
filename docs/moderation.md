@@ -8,7 +8,11 @@ Authenticated ACTIVE REGISTERED users can discover only their own server-authori
 
 Reports follow `PENDING → IN_REVIEW → RESOLVED|REJECTED`. Claiming is serialized with a row lock, cannot steal another moderator's assignment, and final decisions require the assigned actor. Resolution notes are internal. Report decisions never automatically remove content or suspend accounts.
 
+Moderation report list, detail and report-returning mutation responses include `isAssignedToCurrentActor`. This value is computed on the server by comparing internal application-user IDs; usernames and profiles are display metadata and are never used to infer ownership. Release and finalization still re-check assignment inside the backend transaction.
+
 Post removal (`ACTIVE ↔ REMOVED`) and user suspension (`ACTIVE ↔ SUSPENDED`) are explicit, audited, and reversible. User-deleted posts and deleted accounts are not restored. Self-suspension is prohibited; moderators cannot act on privileged accounts, admins may suspend moderators, and admin-to-admin suspension is prohibited. Suspension does not automatically remove historical posts. Media is retained.
+
+For USER reports, `targetId` is the stable `users.id` application-user identifier. Authorized stable-ID suspend/reactivate routes operate directly on this ID, so users without a profile remain moderatable. Existing username routes remain compatible and delegate to the same canonical user moderation logic. Report workflow and target moderation remain independent.
 
 Every critical mutation and its append-only audit insert share one transaction. Audit records have no update/delete HTTP surface and the query endpoint is ADMIN-only. Metadata contains only an optional internal note and never credentials, Firebase identifiers, push tokens, email, or phone.
 
