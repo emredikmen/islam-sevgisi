@@ -1,11 +1,11 @@
 import Link from 'next/link';
-import { Bookmark, BookOpen, Clock3, Compass, House, MessageSquareQuote, Settings, Sparkles } from 'lucide-react';
+import { Bookmark, BookOpen, Clock3, Compass, House, MessageSquareQuote, Search, Settings, Sparkles } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { AuthNav } from '@/components/auth/auth-nav';
 import { MobileProfileLink } from '@/components/auth/mobile-profile-link';
 
 const navGroups = [
-  [{ href: '/', label: 'Ana Sayfa', icon: House }, { href: '/explore', label: 'Keşfet', icon: Compass }],
+  [{ href: '/', label: 'Ana Sayfa', icon: House }, { href: '/explore', label: 'Keşfet', icon: Compass }, { href: '/search', label: 'Ara', icon: Search }],
   [{ href: '/quran', label: 'Kur’an', icon: BookOpen }, { href: '/dhikr', label: 'Zikir', icon: Sparkles }, { href: '/prayer-times', label: 'Namaz Vakitleri', icon: Clock3 }, { href: '/hadith', label: 'Hadis', icon: MessageSquareQuote }],
   [{ href: '/bookmarks', label: 'Kaydedilenler', icon: Bookmark }],
 ];
@@ -15,7 +15,7 @@ export function Sidebar({ activePath }: { activePath: string }) {
 }
 
 export function AppShell({ activePath, children, rightPanel, layout = 'default' }: { activePath: string; children: ReactNode; rightPanel?: ReactNode; layout?: 'default' | 'wide' }) {
-  return <div className="app-shell"><Sidebar activePath={activePath} /><main className={`app-main app-main--${layout}`}>{children}</main>{rightPanel && <aside className="right-panel" aria-label="İkincil içerik">{rightPanel}</aside>}<nav className="mobile-nav" aria-label="Mobil navigasyon"><Link href="/"><House size={20} /><span>Ana Sayfa</span></Link><Link href="/quran"><BookOpen size={20} /><span>Kur’an</span></Link><Link href="/dhikr"><Sparkles size={20} /><span>Zikir</span></Link><MobileProfileLink /></nav></div>;
+  return <div className="app-shell"><Sidebar activePath={activePath} /><main className={`app-main app-main--${layout}`}>{children}</main>{rightPanel && <aside className="right-panel" aria-label="İkincil içerik">{rightPanel}</aside>}<nav className="mobile-nav" aria-label="Mobil navigasyon"><Link href="/"><House size={20} /><span>Ana Sayfa</span></Link><Link href="/search"><Search size={20} /><span>Ara</span></Link><Link href="/quran"><BookOpen size={20} /><span>Kur’an</span></Link><Link href="/dhikr"><Sparkles size={20} /><span>Zikir</span></Link><MobileProfileLink /></nav></div>;
 }
 
 export function PageHeader({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {

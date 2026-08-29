@@ -1,6 +1,6 @@
 # Web application status
 
-## W8 status
+## W9 status
 
 | Capability | Status |
 | --- | --- |
@@ -83,7 +83,13 @@
 | Hadith Authenticity Inference | NOT IMPLEMENTED BY DESIGN |
 | Hadith Recommendations | NOT IMPLEMENTED BY DESIGN |
 | Hadith Source / License | PENDING — Phase 9B |
-| Search Integration | NOT IMPLEMENTED |
+| Search Web UI | IMPLEMENTED |
+| Search Backend | POSTGRESQL |
+| Search Domains | USERS, POSTS, QURAN, DHIKR, HADITH |
+| Semantic / AI Search | NOT IMPLEMENTED BY DESIGN |
+| External Search Service | NONE |
+| Search Personalization | NOT IMPLEMENTED |
+| Application Search History | NO SEPARATE RECORD — URL may remain in browser history |
 | Admin UI | NOT IMPLEMENTED |
 
 `apps/web` Next.js App Router ve TypeScript kullanır. Development server `pnpm dev:web` ile `http://localhost:3001` üzerinde açılır. W2 Firebase Web Auth ve application-user lifecycle bağlantısını, W3 ise timeline, explore, bookmarks, post oluşturma, like/bookmark ve doğrudan görsel yükleme akışını sağlar. Quran, Dhikr ve Prayer/Qibla route'ları gerçek domain API'lerini kullanır. `/dev/design-system` geliştirme vitrinidir ve ana navigasyonda yayınlanmaz.
@@ -102,6 +108,8 @@ Prayer/Qibla route'u konum iznini yalnız açık kullanıcı eylemiyle ister ve 
 
 Hadith route'u collection, book, topic, source-aware list/detail ve private bookmark-list endpointlerini gerçek backend sözleşmesiyle kullanır. Local dataset boş olduğunda bağlantı hatası yerine kaynak/lisans bekleyen dürüst unavailable durumu gösterilir. Orijinal metin ve çeviri yalnız response içinde bulunduğunda düz metin olarak render edilir; grading, açıklama, öneri veya çeviri üretilmez. Bookmark add/remove endpointleri mevcut olsa da public Hadith response DTO mutation için gereken internal Hadith ID'yi sunmadığından W8 mutation UI açılmaz.
 
+Search route'u mevcut PostgreSQL `GET /v1/search` sözleşmesini kullanır ve USERS, POSTS, QURAN, DHIKR ve HADITH sonuçlarını backend sıralamasını değiştirmeden gruplar. Sorgu yalnız explicit submit ile gönderilir ve reload/back-forward desteği için URL'de tutulur; bu nedenle browser history'de doğal olarak kalabilir. Uygulama ayrıca bir search-history kaydı oluşturmaz, browser storage'a yazmaz ve analytics eklemez. Backend yalnız `hasMore` sağlar; cursor/offset sağlamadığından web limiti 5'ten sözleşmenin üst sınırı 20'ye genişletir ve bundan sonra ek sayfa varmış gibi davranmaz. Dini sonuçlar yalnız backend retrieval çıktısıdır; çeviri, yorum, grading veya öneri üretilmez. Hadith dataset boş olduğu sürece Hadith bölümü doğal olarak sonuç döndürmez.
+
 Public okuma deneyimi ilk açılışta zorunlu kimlik oluşturmaz. Anonymous Firebase oturumu yalnız kullanıcı açıkça misafir devam etmek istediğinde oluşturulur ve local Firebase persistence ile restore edilir. Giriş/çıkış sonrası yeni anonymous UID otomatik üretilmez.
 
 Backend feed ve explore endpointleri doğrulanmış Firebase identity istediği için unauthenticated web ziyaretçisi otomatik guest yapılmaz; açık bir devam/giriş durumu görür. Authenticated GUEST timeline ve explore okuyabilir. Create, like, bookmark, bookmarks listesi ve media upload server-side REGISTERED kurallarıyla korunur.
@@ -116,7 +124,7 @@ Backend feed ve explore endpointleri doğrulanmış Firebase identity istediği 
 - W6: Dhikr Web Integration — implemented
 - W7: Prayer Times + Qibla — implemented; real provider external access pending
 - W8: Hadith Web Integration — implemented; dataset/source-license pending
-- W9: Search
+- W9: Search Web Integration — implemented
 - W10: Notification Preferences / Reminder UI
 - W11: Moderation/Admin UI
 - W12: Responsive QA / Polish
