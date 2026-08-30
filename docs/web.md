@@ -94,7 +94,15 @@
 | Dhikr Reminder Definitions | IMPLEMENTED — reused W6 management UI |
 | Prayer Reminder Schedule | NOT IMPLEMENTED — no backend contract |
 | Notification Delivery | NOT IMPLEMENTED — no sender/scheduler/browser push |
-| Admin UI | NOT IMPLEMENTED |
+| Moderation Web UI | IMPLEMENTED |
+| Moderation Capability Discovery | IMPLEMENTED — fail-closed, PostgreSQL `user_roles` |
+| Report Queue and Review | IMPLEMENTED |
+| Moderation Assignment Ownership | IMPLEMENTED — server `isAssignedToCurrentActor` |
+| Post Remove / Restore | IMPLEMENTED |
+| User Suspend / Reactivate | IMPLEMENTED — stable application-user ID |
+| Moderation Audit UI | IMPLEMENTED — ADMIN-only |
+| Role Management UI | NOT IMPLEMENTED |
+| Automatic / AI Moderation | NOT IMPLEMENTED |
 
 `apps/web` Next.js App Router ve TypeScript kullanır. Development server `pnpm dev:web` ile `http://localhost:3001` üzerinde açılır. W2 Firebase Web Auth ve application-user lifecycle bağlantısını, W3 ise timeline, explore, bookmarks, post oluşturma, like/bookmark ve doğrudan görsel yükleme akışını sağlar. Quran, Dhikr ve Prayer/Qibla route'ları gerçek domain API'lerini kullanır. `/dev/design-system` geliştirme vitrinidir ve ana navigasyonda yayınlanmaz.
 
@@ -116,6 +124,8 @@ Search route'u mevcut PostgreSQL `GET /v1/search` sözleşmesini kullanır ve US
 
 Settings route'u mevcut notification preference sözleşmesini kullanır. `DHIKR_REMINDER` ve `PRAYER_REMINDER` değerleri backend'in döndürdüğü etkin durumla gösterilir ve yalnız explicit switch değişikliğiyle kaydedilir. Hızlı ardışık değişiklikler tercih türü başına sıraya alınır; son kullanıcı niyeti korunur ve son kayıt başarısız olursa görünüm doğrulanmış değere geri döner. W6 zikir hatırlatma CRUD'ı `/dhikr` altında tek yönetim noktası olarak kalır. Tercih kaydı, hatırlatma tanımı ve gerçek bildirim teslimatı ayrı kavramlardır; sender, scheduler ve browser push bulunmadığından web teslimat iddiası taşımaz.
 
+Moderation route'u ayrı bir admin dashboard'u yerine mevcut tasarım dili içinde queue/detail çalışma alanı sunar. Kuyruk backend'in status, target type ve reason filtrelerini ve opaque cursor pagination sözleşmesini kullanır. Yetkili navigasyon ve `/moderation` erişimi yalnız fail-closed `GET /v1/me/moderation-capabilities` sonucuyla açılır; rol kaynağı PostgreSQL `user_roles` tablosudur ve public `accountType` yetki sağlamaz. Assignment aksiyonları yalnız server-computed `isAssignedToCurrentActor` ile görünür. Claim/release ve resolve/reject backend'in authoritative sonucuyla yenilenir; report finalization post/user aksiyonlarından bağımsızdır. USER hedef aksiyonları profile veya username yerine stabil application-user `targetId` değerini kullanır. Denetim geçmişi read-only ve yalnız ADMIN capability'sine açıktır. Rol yönetimi, otomatik moderasyon ve AI moderasyonu uygulanmamıştır. Local `user_roles` boşsa authorized browser smoke manuel/bloklu olarak raporlanır; test amacıyla rol seed veya auth bypass oluşturulmaz.
+
 Public okuma deneyimi ilk açılışta zorunlu kimlik oluşturmaz. Anonymous Firebase oturumu yalnız kullanıcı açıkça misafir devam etmek istediğinde oluşturulur ve local Firebase persistence ile restore edilir. Giriş/çıkış sonrası yeni anonymous UID otomatik üretilmez.
 
 Backend feed ve explore endpointleri doğrulanmış Firebase identity istediği için unauthenticated web ziyaretçisi otomatik guest yapılmaz; açık bir devam/giriş durumu görür. Authenticated GUEST timeline ve explore okuyabilir. Create, like, bookmark, bookmarks listesi ve media upload server-side REGISTERED kurallarıyla korunur.
@@ -132,7 +142,7 @@ Backend feed ve explore endpointleri doğrulanmış Firebase identity istediği 
 - W8: Hadith Web Integration — implemented; dataset/source-license pending
 - W9: Search Web Integration — implemented
 - W10: Notification Preferences / Reminder UI — implemented; delivery deferred
-- W11: Moderation/Admin UI
+- W11: Moderation/Admin UI — implemented
 - W12: Responsive QA / Polish
 
 Backend backlog korunur: Phase 8B Diyanet external access, Phase 9B verified/licensed hadith dataset, Phase 10B Quran audio source/rights ve Phase 11B real FCM delivery/scheduler tamamlanmadan web bu yetenekleri çalışıyor gibi göstermez.
