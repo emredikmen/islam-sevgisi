@@ -30,6 +30,7 @@ import {
 import { PostCard } from "@/components/domain/post-card";
 import { FollowListDialog } from "./follow-list-dialog";
 import { ReportDialog } from "@/components/social/report-dialog";
+import { ConfirmationDialog } from "@/components/ui/dialog";
 
 export function ProfileView({ username }: { username: string }) {
   const auth = useAuth();
@@ -448,30 +449,7 @@ function ConfirmBlock({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
-  return (
-    <div className="modal-backdrop">
-      <section
-        className="auth-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="block-title"
-      >
-        <h2 id="block-title">Bu kullanıcıyı engellemek istiyor musunuz?</h2>
-        <p>
-          Karşılıklı takip ilişkileri kaldırılır ve içerikler backend
-          kurallarına göre gizlenir.
-        </p>
-        <div className="dialog-actions">
-          <Button variant="ghost" disabled={pending} onClick={onCancel}>
-            Vazgeç
-          </Button>
-          <Button disabled={pending} onClick={onConfirm}>
-            {pending ? "Engelleniyor…" : "Engelle"}
-          </Button>
-        </div>
-      </section>
-    </div>
-  );
+  return <ConfirmationDialog title="Bu kullanıcıyı engellemek istiyor musunuz?" description="Karşılıklı takip ilişkileri kaldırılır ve içerikler backend kurallarına göre gizlenir." confirmLabel="Engelle" pending={pending} onClose={onCancel} onConfirm={onConfirm} />;
 }
 function EditProfile({
   profile,

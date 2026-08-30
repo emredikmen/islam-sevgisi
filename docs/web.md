@@ -145,4 +145,6 @@ Backend feed ve explore endpointleri doğrulanmış Firebase identity istediği 
 - W11: Moderation/Admin UI — implemented
 - W12: Responsive QA / Polish
 
+W12 QA matrisi, browser viewport kapsamı, erişilebilir dialog/navigation davranışı ve kalan manuel kontroller için [web-qa.md](./web-qa.md) kaynaktır. Responsive polish mobil safe-area padding'ini, mobile navigation active-state semantiğini ve destructive confirmation görsel hiyerarşisini korur; yeni business capability veya fake runtime veri eklemez.
+
 Backend backlog korunur: Phase 8B Diyanet external access, Phase 9B verified/licensed hadith dataset, Phase 10B Quran audio source/rights ve Phase 11B real FCM delivery/scheduler tamamlanmadan web bu yetenekleri çalışıyor gibi göstermez.

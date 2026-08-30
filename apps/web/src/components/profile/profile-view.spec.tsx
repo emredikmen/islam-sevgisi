@@ -132,7 +132,7 @@ describe("ProfileView", () => {
     fireEvent.click(screen.getByRole("button", { name: "Engelle" }));
     expect(mocks.block).not.toHaveBeenCalled();
     fireEvent.click(
-      screen.getByRole("dialog").querySelector("button:last-child")!,
+      screen.getByRole("alertdialog").querySelector("button:last-child")!,
     );
     await waitFor(() => expect(mocks.block).toHaveBeenCalledOnce());
     expect(screen.getByText(/engellediniz/)).toBeVisible();
@@ -191,7 +191,7 @@ describe("ProfileView", () => {
     render(<ProfileView username="target" />);
     await screen.findByRole("heading", { name: "Target" });
     fireEvent.click(screen.getByLabelText("Profil menüsü")); fireEvent.click(screen.getByRole("button", { name: "Engelle" }));
-    fireEvent.click(screen.getByRole("dialog").querySelector("button:last-child")!);
+    fireEvent.click(screen.getByRole("alertdialog").querySelector("button:last-child")!);
     expect(await screen.findByRole("alert")).toHaveTextContent("Engelleme başarısız");
     fireEvent.click(screen.getByRole("button", { name: "Profile Dön" }));
     expect(screen.getByText("Gerçek paylaşım")).toBeVisible();

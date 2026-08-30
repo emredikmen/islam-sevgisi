@@ -5,6 +5,7 @@ import type { User } from "firebase/auth";
 import { profileApi } from "@/profile/profile-api";
 import type { FollowListItemViewModel } from "@/profile/types";
 import { Avatar, Button, OfficialBadge, VerifiedBadge } from "@/components/ui";
+import { useDialogFocus } from "@/components/ui/dialog";
 
 export function FollowListDialog({
   user,
@@ -17,6 +18,7 @@ export function FollowListDialog({
   direction: "followers" | "following";
   onClose: () => void;
 }) {
+  const dialogRef = useDialogFocus(onClose);
   const [items, setItems] = useState<FollowListItemViewModel[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -52,8 +54,9 @@ export function FollowListDialog({
     queueMicrotask(() => void load());
   }, [load]);
   return (
-    <div className="modal-backdrop">
+    <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section
+        ref={dialogRef}
         className="auth-modal follow-dialog"
         role="dialog"
         aria-modal="true"
