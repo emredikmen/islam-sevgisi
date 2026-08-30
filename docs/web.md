@@ -69,8 +69,8 @@
 | Location Logging | NOT ALLOWED |
 | Prayer Times UI | IMPLEMENTED |
 | Prayer Times Range UI | IMPLEMENTED |
-| Prayer Times Real Provider | UNAVAILABLE — external access pending |
-| Diyanet Provider | EXTERNAL ACCESS PENDING — Phase 8B |
+| Prayer Times Real Provider | IMPLEMENTED — server-side Emushaf community API |
+| Prayer Location Selection | IMPLEMENTED — country/city/district with local persistence |
 | Fake Prayer Fallback | NOT IMPLEMENTED BY DESIGN |
 | Prayer Reminders | NOT IMPLEMENTED |
 | Hadith Web UI | IMPLEMENTED |
@@ -116,7 +116,7 @@ Dhikr içerik modeli şu ayrımı korur: `dhikr identity != routine repetition c
 
 Backend reset sözleşmesi API istemcisinde desteklenir; W6 arayüzünde reset eylemi bilinçli olarak sunulmaz. Rutin oturumu/progress persistence için backend sözleşmesi bulunmadığından arayüz completion kaydı varmış gibi davranmaz.
 
-Prayer/Qibla route'u konum iznini yalnız açık kullanıcı eylemiyle ister ve koordinatları browser storage, URL route state veya loglara yazmaz. Yerel takvim tarihi ve browser IANA timezone günlük/range isteklerinde kullanılır. Qibla değeri backend'in gerçek great-circle hesabından gelir ve sabit bearing olarak sunulur; canlı cihaz pusulası iddiası yoktur. Diyanet adapter'ı Phase 8B resmi erişimini beklediği için prayer-time istekleri kontrollü unavailable durumu gösterir; statik veya üçüncü taraf fallback üretilmez.
+Prayer/Qibla route'u konum iznini yalnız açık kullanıcı eylemiyle ister ve koordinatları browser storage, URL route state veya loglara yazmaz. Namaz vakitleri backend üzerinden Emushaf community provider'ından il/ilçe ile alınır; normalize konum seçimi local storage'da tutulur. Qibla değeri backend'in gerçek great-circle hesabından gelir ve sabit bearing olarak sunulur; canlı cihaz pusulası iddiası yoktur.
 
 Hadith route'u collection, book, topic, source-aware list/detail ve private bookmark-list endpointlerini gerçek backend sözleşmesiyle kullanır. Local dataset boş olduğunda bağlantı hatası yerine kaynak/lisans bekleyen dürüst unavailable durumu gösterilir. Orijinal metin ve çeviri yalnız response içinde bulunduğunda düz metin olarak render edilir; grading, açıklama, öneri veya çeviri üretilmez. Bookmark add/remove endpointleri mevcut olsa da public Hadith response DTO mutation için gereken internal Hadith ID'yi sunmadığından W8 mutation UI açılmaz.
 
@@ -147,4 +147,4 @@ Backend feed ve explore endpointleri doğrulanmış Firebase identity istediği 
 
 W12 QA matrisi, browser viewport kapsamı, erişilebilir dialog/navigation davranışı ve kalan manuel kontroller için [web-qa.md](./web-qa.md) kaynaktır. Responsive polish mobil safe-area padding'ini, mobile navigation active-state semantiğini ve destructive confirmation görsel hiyerarşisini korur; yeni business capability veya fake runtime veri eklemez.
 
-Backend backlog korunur: Phase 8B Diyanet external access, Phase 9B verified/licensed hadith dataset, Phase 10B Quran audio source/rights ve Phase 11B real FCM delivery/scheduler tamamlanmadan web bu yetenekleri çalışıyor gibi göstermez.
+Backend backlog korunur: Phase 9B verified/licensed hadith dataset, Phase 10B Quran audio source/rights ve Phase 11B real FCM delivery/scheduler tamamlanmadan web bu yetenekleri çalışıyor gibi göstermez.

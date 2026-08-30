@@ -2,7 +2,7 @@
 
 Notification Foundation: **IMPLEMENTED**. Push Device Registration: **IMPLEMENTED**. Notification Preferences: **IMPLEMENTED**. Dhikr Reminder Definitions: **IMPLEMENTED**.
 
-Actual Push Delivery: **NOT IMPLEMENTED**. Firebase Cloud Messaging Delivery: **NOT IMPLEMENTED**. Background Scheduler: **NOT IMPLEMENTED**. Prayer Reminders: **NOT IMPLEMENTED / PRAYER PROVIDER ACCESS PENDING**.
+Actual Push Delivery: **NOT IMPLEMENTED**. Firebase Cloud Messaging Delivery: **NOT IMPLEMENTED**. Background Scheduler: **NOT IMPLEMENTED**. Prayer Reminders: **NOT IMPLEMENTED**; the prayer provider integration does not add scheduling or delivery.
 
 The existing `devices` domain is reused for application-user-owned installation registrations. `installationId` is a client-generated UUID and never replaces Firebase identity. Push tokens are sensitive routing identifiers: they are stored for future delivery, never returned by list/registration responses, logged, or included in Swagger examples. Registration supports token rotation and safely deactivates another active registration for the same token.
 
@@ -18,4 +18,4 @@ Dhikr reminder definitions remain private and continue to use the W6 `/dhikr` CR
 
 Phase 11B will evaluate a real FCM sender, server credential verification, scheduling/worker architecture, due-reminder calculation, transactional outbox/idempotency, retries, invalid-token deactivation, delivery observability, and real mobile smoke testing. Redis/BullMQ remains an undecided implementation choice.
 
-Existing backlogs remain: Phase 8B is blocked on Diyanet Awqat Salah access; Phase 9B requires verified Hadith source/license research; Phase 10B requires Quran audio source/rights research. Prayer reminder generation additionally depends on Phase 8B.
+Existing backlogs remain: Phase 9B requires verified Hadith source/license research and Phase 10B requires Quran audio source/rights research. Prayer reminder generation still requires a separate scheduler and delivery design.

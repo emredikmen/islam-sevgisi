@@ -1,15 +1,19 @@
 # Prayer times and Qibla
 
-Current foundation provides coordinate/date/timezone request contracts, a provider-neutral `PrayerTimesProvider`, bounded in-memory TTL caching, active guest/registered access, and deterministic Qibla bearing calculation.
+Prayer times are supplied server-side by the community-operated [Ezan Vakti API](https://ezanvakti.emushaf.net), which republishes prayer times published by Diyanet. It is not an official Diyanet API. The web never contacts the upstream service directly.
 
-The future primary provider candidate is the official T.C. Diyanet İşleri Başkanlığı Awqat Salah API: https://awqatsalah.diyanet.gov.tr/. **OFFICIAL API ACCESS PENDING.** Official credentials must be obtained through the provider request process before Phase 8B. Credentials remain server-side and must never be committed or returned to clients. Official websites must not be scraped.
+The backend exposes normalized country, city, and district lists plus district daily/range endpoints under `/v1/prayer-times`. Provider fields map to the stable public clock contract: `Imsak → imsak`, `Gunes → sunrise`, `Ogle → dhuhr`, `Ikindi → asr`, `Aksam → maghrib`, and `Yatsi → isha`. Dates are normalized separately to `YYYY-MM-DD`; prayer values remain wall-clock `HH:mm`. The upstream ISO timestamp offset is deliberately ignored because the provider documents that it can contain Turkey's timezone outside Turkey.
 
-The Phase 8A Diyanet adapter makes no remote calls and produces no fallback prayer times. Disabled or unavailable provider requests return a controlled service-unavailable response. Phase 8B will implement the verified official API contract, real provider smoke testing, and provider/cache validation.
+The provider returns a multi-day district dataset. The service caches that dataset and location lists in bounded process memory for `PRAYER_TIMES_CACHE_TTL_SECONDS` (default four hours), so daily and range requests for the same district share one upstream call. Redis and database persistence are not required. Expired entries are refetched; provider failures return a controlled 503 and are not cached. Stale-on-error is not implemented because the current cache has no stale-value contract.
 
-Qibla uses the great-circle initial bearing from the request coordinate to the centrally defined Kaaba coordinate `21.4225, 39.8262`, based on the commonly used WGS84 geospatial reference coordinate. Bearings are degrees clockwise from true north. Direction is undefined at the Kaaba coordinate and is rejected instead of returning `NaN`.
+Configuration:
 
-Prayer reminders, saved locations, notifications, azan audio, routine polling, background jobs, Hijri calendar, and offline prayer calculation are **NOT IMPLEMENTED**. Redis remains optional and is not required by this module.
+- `PRAYER_TIMES_PROVIDER=emushaf`
+- `EMUSHAF_PRAYER_TIMES_BASE_URL=https://ezanvakti.emushaf.net`
+- `EMUSHAF_PRAYER_TIMES_TIMEOUT_MS=8000`
+- `PRAYER_TIMES_CACHE_TTL_SECONDS=14400`
+- `PRAYER_TIMES_CACHE_MAX_ENTRIES=1000`
 
-The W7 web integration requests browser geolocation only after an explicit user action. Coordinates remain in component memory for the current page session; the web client does not persist or log them. Daily requests use the user's local `YYYY-MM-DD` calendar date and browser IANA timezone, while the modest range view uses the existing maximum-31-day backend contract.
+The web defaults to Turkey by finding it in the normalized country response, then lets the user choose city and district. The selected normalized location is stored in browser local storage and restored on refresh. Precise geolocation is still requested only after the explicit “Konumumu Kullan” action and is used only for Qibla; it is not persisted or sent to the prayer-times provider. No reverse-geocoding provider, background polling, prayer reminder scheduling, Redis requirement, or database migration is included.
 
-Qibla remains available independently of the prayer-time provider. The web visualization rotates a static indicator using the backend-returned bearing; it is not a live device compass and does not request orientation-sensor permission. Provider `503`, temporary upstream failure, invalid input, no-data, and network states are rendered separately. No fake times, scraping, geocoding service, or third-party prayer provider is used.
+Qibla remains an independent deterministic great-circle bearing from the provided coordinate to the centrally defined Kaaba coordinate `21.4225, 39.8262`. The visualization is a fixed bearing, not a live device compass.

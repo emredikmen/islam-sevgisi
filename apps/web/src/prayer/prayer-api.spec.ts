@@ -16,4 +16,5 @@ describe('prayerApi', () => {
     expect(request).toHaveBeenNthCalledWith(3, user, '/v1/qibla?latitude=41&longitude=29');
     expect(request.mock.calls.flat().join('')).not.toMatch(/userId|actor/i);
   });
+  it('uses backend-only location and district contracts',async()=>{request.mockResolvedValue(undefined as never);await prayerApi.countries(user);await prayerApi.cities(user,'2');await prayerApi.districts(user,'540');await prayerApi.districtDaily(user,{districtId:'1',date:'2026-08-30'});await prayerApi.districtRange(user,{districtId:'1',startDate:'2026-08-30',endDate:'2026-09-05'});expect(request).toHaveBeenNthCalledWith(1,user,'/v1/prayer-times/countries');expect(request).toHaveBeenNthCalledWith(2,user,'/v1/prayer-times/cities?countryId=2');expect(request).toHaveBeenNthCalledWith(3,user,'/v1/prayer-times/districts?cityId=540');expect(request.mock.calls.flat().join('')).not.toContain('ezanvakti.emushaf.net');});
 });
