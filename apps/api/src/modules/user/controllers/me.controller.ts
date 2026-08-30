@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Query, UseGuards } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -17,13 +17,16 @@ import { MeResponseDto } from '../dto/me-response.dto';
 import { ProfileResponseDto } from '../dto/profile-response.dto';
 import { UpdateProfileDto } from '../dto/update-profile.dto';
 import { AccountService } from '../services/account.service';
+import { BlockService } from '../services/block.service';
+import { FollowListQueryDto } from '../dto/follow-list-query.dto';
+import { BlockedUserListResponseDto } from '../dto/blocked-user-list-response.dto';
 
 @ApiTags('me')
 @ApiBearerAuth('firebase-auth')
 @UseGuards(FirebaseAuthGuard)
 @Controller({ path: 'me', version: '1' })
 export class MeController {
-  constructor(private readonly accounts: AccountService) {}
+  constructor(private readonly accounts: AccountService, private readonly blocks: BlockService) {}
 
   @Get()
   @ApiOperation({ summary: 'Get the authenticated application user and profile' })
@@ -33,6 +36,17 @@ export class MeController {
   @ApiNotFoundResponse({ description: 'Application session has not been created' })
   getMe(@CurrentIdentity() identity: AuthenticatedIdentity): Promise<MeResponseDto> {
     return this.accounts.getMe(identity);
+  }
+
+  @Get('blocked-users')
+  @ApiOperation({ summary: 'List users blocked by the authenticated registered user' })
+  @ApiOkResponse({ type: BlockedUserListResponseDto })
+  @ApiBadRequestResponse({ description: 'Limit or cursor is invalid' })
+  @ApiUnauthorizedResponse({ description: 'Firebase authentication failed' })
+  @ApiForbiddenResponse({ description: 'Account is inactive or registration is required' })
+  @ApiNotFoundResponse({ description: 'Application session has not been created' })
+  blockedUsers(@CurrentIdentity() identity: AuthenticatedIdentity, @Query() query: FollowListQueryDto): Promise<BlockedUserListResponseDto> {
+    return this.blocks.listBlockedUsers(identity, query);
   }
 
   @Patch('profile')

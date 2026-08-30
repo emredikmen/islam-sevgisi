@@ -4,6 +4,21 @@ import { Brackets, DataSource, Repository } from 'typeorm';
 import { Follow } from '../entities/follow.entity';
 import { UserBlock } from '../entities/user-block.entity';
 import { User } from '../entities/user.entity';
+import { UserStatus, UserType } from '@islam-sevgisi/shared';
+
+export interface BlockedUserListRow {
+  blockId: string;
+  createdAt: Date;
+  userId: string;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+}
+
+export interface UserBlockCursorBoundary {
+  createdAt: Date;
+  id: string;
+}
 
 @Injectable()
 export class UserBlockRepository {
@@ -47,5 +62,32 @@ export class UserBlockRepository {
 
   async delete(blockerUserId: string, blockedUserId: string): Promise<void> {
     await this.repository.delete({ blockerUserId, blockedUserId });
+  }
+
+  findBlockedUsers(blockerUserId: string, limit: number, cursor?: UserBlockCursorBoundary): Promise<BlockedUserListRow[]> {
+    const query = this.repository
+      .createQueryBuilder('block')
+      .innerJoin('block.blockedUser', 'blockedUser')
+      .innerJoin('blockedUser.profile', 'profile')
+      .select('block.id', 'blockId')
+      .addSelect('block.created_at', 'createdAt')
+      .addSelect('blockedUser.id', 'userId')
+      .addSelect('profile.username', 'username')
+      .addSelect('profile.display_name', 'displayName')
+      .addSelect('profile.avatar_url', 'avatarUrl')
+      .where('block.blocker_user_id = :blockerUserId', { blockerUserId })
+      .andWhere('blockedUser.status = :status', { status: UserStatus.ACTIVE })
+      .andWhere('blockedUser.user_type = :userType', { userType: UserType.REGISTERED })
+      .andWhere('blockedUser.deleted_at IS NULL')
+      .orderBy('block.created_at', 'DESC')
+      .addOrderBy('block.id', 'DESC')
+      .take(limit);
+    if (cursor) {
+      query.andWhere(
+        '(block.created_at < :cursorCreatedAt OR (block.created_at = :cursorCreatedAt AND block.id < :cursorId))',
+        { cursorCreatedAt: cursor.createdAt, cursorId: cursor.id },
+      );
+    }
+    return query.getRawMany<BlockedUserListRow>();
   }
 }

@@ -20,13 +20,14 @@ describe('BlockService', () => {
   let service: BlockService;
 
   beforeEach(() => {
-    blocks = { hasBetween: jest.fn(), blockAndRemoveFollows: jest.fn(), delete: jest.fn() } as unknown as jest.Mocked<UserBlockRepository>;
+    blocks = { hasBetween: jest.fn(), blockAndRemoveFollows: jest.fn(), delete: jest.fn(), findBlockedUsers: jest.fn() } as unknown as jest.Mocked<UserBlockRepository>;
     profiles = { findActiveByUsername: jest.fn() } as unknown as jest.Mocked<ProfileRepository>;
     users = { requireActiveByFirebaseUid: jest.fn() } as unknown as jest.Mocked<UserService>;
     service = new BlockService(blocks, profiles, users);
     users.requireActiveByFirebaseUid.mockResolvedValue(makeUser());
     profiles.findActiveByUsername.mockResolvedValue(makeProfile());
     blocks.hasBetween.mockResolvedValue(false);
+    blocks.findBlockedUsers.mockResolvedValue([]);
   });
 
   it('allows an ACTIVE REGISTERED requester to block and delegates atomic follow cleanup', async () => {
@@ -68,10 +69,39 @@ describe('BlockService', () => {
   it('removes an existing block on unblock', async () => {
     await service.unblock(identity, 'target_user');
     expect(blocks.delete).toHaveBeenCalledWith(REQUESTER_ID, TARGET_ID);
+    expect(blocks.blockAndRemoveFollows).not.toHaveBeenCalled();
   });
 
   it('keeps missing unblock idempotent', async () => {
     await expect(service.unblock(identity, 'target_user')).resolves.toBeUndefined();
+  });
+
+  it('lists only the requester block rows without exposing private identity fields', async () => {
+    blocks.findBlockedUsers.mockResolvedValue([{ blockId: TARGET_ID, createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      userId: TARGET_ID, username: 'target_user', displayName: 'Target', avatarUrl: null }]);
+    const result = await service.listBlockedUsers(identity, { limit: 20 });
+    expect(blocks.findBlockedUsers).toHaveBeenCalledWith(REQUESTER_ID, 21, undefined);
+    expect(result).toEqual({ items: [{ userId: TARGET_ID, username: 'target_user', displayName: 'Target', avatarUrl: null }], nextCursor: null });
+    expect(result.items[0]).not.toHaveProperty('firebaseUid');
+    expect(result.items[0]).not.toHaveProperty('email');
+  });
+
+  it('uses an opaque deterministic cursor and rejects malformed values', async () => {
+    const first = { blockId: TARGET_ID, createdAt: new Date('2026-01-02T00:00:00.000Z'), userId: TARGET_ID,
+      username: 'target_user', displayName: 'Target', avatarUrl: null };
+    const second = { ...first, blockId: '33333333-3333-4333-8333-333333333333', userId: '33333333-3333-4333-8333-333333333333' };
+    blocks.findBlockedUsers.mockResolvedValueOnce([first, second]);
+    const page = await service.listBlockedUsers(identity, { limit: 1 });
+    expect(page.nextCursor).toBeTruthy();
+    blocks.findBlockedUsers.mockResolvedValueOnce([]);
+    await service.listBlockedUsers(identity, { limit: 1, cursor: page.nextCursor! });
+    expect(blocks.findBlockedUsers).toHaveBeenLastCalledWith(REQUESTER_ID, 2, { createdAt: first.createdAt, id: first.blockId });
+    await expect(service.listBlockedUsers(identity, { limit: 20, cursor: 'invalid' })).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('rejects a GUEST blocked-users list with 403', async () => {
+    users.requireActiveByFirebaseUid.mockResolvedValue(makeUser({ userType: UserType.GUEST }));
+    await expect(service.listBlockedUsers(identity, { limit: 20 })).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('rejects self-unblock consistently', async () => {

@@ -24,14 +24,30 @@ describe('UserBlockRepository transaction', () => {
     expect(deleteBuilder.orWhere).toHaveBeenCalledWith('(follower_user_id = :blockedUserId AND following_user_id = :blockerUserId)');
     expect(deleteBuilder.setParameters).toHaveBeenCalledWith({ blockerUserId: 'a', blockedUserId: 'b' });
   });
+
+  it('lists only blocks owned by the requester with deterministic ordering and public fields', async () => {
+    const builder = chainBuilder();
+    const repository = { createQueryBuilder: jest.fn(() => builder) } as unknown as Repository<UserBlock>;
+    const service = new UserBlockRepository(repository, {} as DataSource);
+    await service.findBlockedUsers('actor-id', 21, { createdAt: new Date('2026-01-01T00:00:00.000Z'), id: 'block-id' });
+    expect(builder.where).toHaveBeenCalledWith('block.blocker_user_id = :blockerUserId', { blockerUserId: 'actor-id' });
+    expect(builder.orderBy).toHaveBeenCalledWith('block.created_at', 'DESC');
+    expect(builder.addOrderBy).toHaveBeenCalledWith('block.id', 'DESC');
+    expect(builder.take).toHaveBeenCalledWith(21);
+    expect(builder.addSelect).toHaveBeenCalledWith('blockedUser.id', 'userId');
+    expect(builder.addSelect).toHaveBeenCalledWith('profile.username', 'username');
+    expect(builder.addSelect).toHaveBeenCalledWith('profile.display_name', 'displayName');
+    expect(builder.addSelect).toHaveBeenCalledWith('profile.avatar_url', 'avatarUrl');
+  });
 });
 
 function chainBuilder(): Record<string, jest.Mock> {
   const builder: Record<string, jest.Mock> = {};
-  for (const method of ['insert', 'into', 'values', 'orIgnore', 'delete', 'where', 'orWhere', 'setParameters', 'setLock', 'orderBy']) {
+  for (const method of ['insert', 'into', 'values', 'orIgnore', 'delete', 'where', 'orWhere', 'andWhere', 'setParameters', 'setLock', 'orderBy', 'addOrderBy', 'innerJoin', 'select', 'addSelect', 'take']) {
     builder[method] = jest.fn(() => builder);
   }
   builder.execute = jest.fn(async () => undefined);
   builder.getMany = jest.fn(async () => []);
+  builder.getRawMany = jest.fn(async () => []);
   return builder;
 }

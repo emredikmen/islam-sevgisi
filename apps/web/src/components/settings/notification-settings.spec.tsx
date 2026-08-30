@@ -46,6 +46,8 @@ describe('NotificationSettings', () => {
     expect(screen.getByText(/scheduler ve browser push henüz etkin değildir/)).toBeVisible();
     expect(screen.getByRole('link', { name: 'Zikir hatırlatmalarını yönet' })).toHaveAttribute('href', '/dhikr');
     expect(mocks.preferences).toHaveBeenCalledWith(mocks.auth.firebaseUser);
+    expect(screen.getByRole('heading', { name: 'Gizlilik' })).toBeVisible();
+    expect(screen.getByRole('link', { name: /Engellenen Kullanıcılar/ })).toHaveAttribute('href', '/settings/blocked-users');
   });
 
   it('persists a preference using the authenticated actor', async () => {

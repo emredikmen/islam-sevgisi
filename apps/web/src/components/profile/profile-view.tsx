@@ -449,7 +449,7 @@ function ConfirmBlock({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
-  return <ConfirmationDialog title="Bu kullanıcıyı engellemek istiyor musunuz?" description="Karşılıklı takip ilişkileri kaldırılır ve içerikler backend kurallarına göre gizlenir." confirmLabel="Engelle" pending={pending} onClose={onCancel} onConfirm={onConfirm} />;
+  return <ConfirmationDialog title="Bu kullanıcıyı engellemek istiyor musunuz?" description="Bu kişiyi engellediğinde karşılıklı takibiniz sona erer ve birbirinizin profil ve içeriklerini göremezsiniz." confirmLabel="Engelle" pending={pending} onClose={onCancel} onConfirm={onConfirm} />;
 }
 function EditProfile({
   profile,
