@@ -1,0 +1,14 @@
+{
+  "sourceCode": "tr.yazir",
+  "status": "VERIFIED",
+  "basis": "Official Tanzil Quran Translations Repository Terms of Use reviewed on 2026-08-30",
+  "verifiedAt": "2026-08-30T00:00:00.000Z",
+  "redistributionAllowed": true,
+  "commercialUseAllowed": false,
+  "digitalPublicationAllowed": true,
+  "attributionRequired": false,
+  "licenseName": "Tanzil Quran Translations Terms of Use (non-commercial use only)",
+  "licenseUrl": "https://tanzil.net/trans/",
+  "attributionText": "Kaynak: Tanzil Project",
+  "notes": "This evidence authorizes this import pipeline only for non-commercial engineering use under the official Tanzil translation terms. Production/commercial publication remains blocked pending separate permission/legal review."
+}

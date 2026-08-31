@@ -198,3 +198,6 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 @media (max-width: 900px) { .moderation-layout { grid-template-columns: 1fr; }.moderation-detail { order: -1; } }
 @media (max-width: 640px) { .moderation-filters, .moderation-meta { grid-template-columns: 1fr; }.moderation-detail-card { padding: var(--space-4); }.moderation-actions, .moderation-target-actions { align-items: stretch; flex-direction: column; }.moderation-actions .button, .moderation-target-actions .button { width: 100%; }.moderation-audit-card { grid-template-columns: 1fr; }.moderation-audit-card small { grid-column: auto; } }
 @media (min-width: 641px) { .moderation-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Quran translation */
+.quran-translation-heading, .quran-translation-unavailable { margin: var(--space-3) 0 0; color: var(--color-text-secondary); font-size: 14px; }.quran-translation { margin-top: var(--space-6); max-width: 72ch; }.quran-translation h3 { margin: 0 0 var(--space-2); color: var(--color-text-secondary); font-size: 12px; font-weight: 650; letter-spacing: .02em; }.quran-translation p { margin: 0; overflow-wrap: anywhere; color: var(--color-text-primary); font-size: 17px; line-height: 1.75; text-align: left; }

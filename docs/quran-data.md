@@ -41,3 +41,7 @@ The verified production provenance is recorded without committing the source art
 - Metadata structural SHA-256: `43dc4b91ba030fd9d45d0c2429ed24da0e85685a49a083c646ed3784ca79a88e`
 
 The gitignored local manifest records the same values together with acquisition time and filenames.
+
+## Turkish translation
+
+The selected Turkish meal is the official Tanzil Quran Translations Repository `tr.yazir` export, displayed as Elmalılı Hamdi Yazır. Its artifact, hashes, validator/importer workflow, and translation-specific terms are documented in `quran-translations.md`. Those terms are separate from the Arabic Tanzil Quran Text CC BY 3.0 license and require a production permission review.

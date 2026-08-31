@@ -11,3 +11,5 @@ The normalized artifact format is a JSON array of exact source payloads:
 ```
 
 The importer does not rewrite, correct, normalize, or paraphrase `text`.
+
+For `tr.yazir`, download only from the official `https://tanzil.net/trans/` repository using `Text with aya numbers`, then save it as `artifacts/tr.yazir.txt`. The tracked manifest pins its hashes and official non-commercial terms; the artifact remains gitignored. Run `pnpm quran:translation:validate:tr.yazir` before a database command. Public/commercial production still requires separate permission/legal review.

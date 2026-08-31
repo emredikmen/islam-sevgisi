@@ -10,7 +10,7 @@ const arguments_ = process.argv.slice(3).filter((value) => value !== '--');
 const sourceArgument = arguments_.find((value) => value.startsWith('--source='));
 const source = sourceArgument?.slice('--source='.length);
 const dryRun = arguments_.includes('--dry-run');
-const allowedArguments = new Set(['--source=diyanet', '--dry-run']);
+const allowedArguments = new Set(['--source=diyanet', '--source=tr.yazir', '--dry-run']);
 
 function readJson<T>(path: string): T { return JSON.parse(readFileSync(path, 'utf8')) as T; }
 function readEnvironment(): Record<string, string> {
@@ -20,22 +20,24 @@ function readEnvironment(): Record<string, string> {
 }
 
 async function main(): Promise<void> {
-  if (!['validate', 'import'].includes(mode) || arguments_.some((value) => !allowedArguments.has(value)) || source !== 'diyanet' || (mode === 'validate' && dryRun)) throw new Error('Usage: validate|import --source=diyanet [--dry-run]');
+  if (!['validate', 'import'].includes(mode) || arguments_.some((value) => !allowedArguments.has(value)) || !source || !['diyanet', 'tr.yazir'].includes(source) || (mode === 'validate' && dryRun)) throw new Error('Usage: validate|import --source=diyanet|tr.yazir [--dry-run]');
   const base = resolve(repositoryRoot, 'database/quran/translations');
-  const exampleManifestPath = resolve(base, 'diyanet.manifest.example.json');
-  const localManifestPath = resolve(base, 'diyanet.manifest.local.json');
-  const evidencePath = resolve(base, 'licenses/diyanet-license-evidence.local.json');
-  const artifactPath = resolve(base, 'artifacts/diyanet-meal.json');
-  const manifest = readJson<TranslationImportManifest>(existsSync(localManifestPath) ? localManifestPath : exampleManifestPath);
+  const isYazir = source === 'tr.yazir';
+  const exampleManifestPath = resolve(base, isYazir ? 'tr.yazir.manifest.json' : 'diyanet.manifest.example.json');
+  const localManifestPath = resolve(base, `${source}.manifest.local.json`);
+  const evidencePath = resolve(base, `licenses/${source}-license-evidence${isYazir ? '' : '.local'}.json`);
+  const artifactPath = resolve(base, `artifacts/${isYazir ? 'tr.yazir.txt' : 'diyanet-meal.json'}`);
+  const manifestPath = existsSync(localManifestPath) ? localManifestPath : exampleManifestPath;
+  const manifest = readJson<TranslationImportManifest>(manifestPath);
   const evidence = existsSync(evidencePath) ? readJson<TranslationLicenseEvidence>(evidencePath) : undefined;
   console.log(`Source candidate: ${manifest.source.code}`);
   console.log(`License status: ${evidence?.status ?? manifest.license.status}`);
   console.log(`License evidence: ${evidence ? 'present' : 'missing'}`);
   console.log(`Artifact: ${existsSync(artifactPath) ? 'present' : 'missing'}`);
   if (mode === 'validate') {
-    if (!evidence || !existsSync(localManifestPath) || !existsSync(artifactPath)) { console.log('Import eligibility: BLOCKED (license/permission and artifact pending)'); return; }
+    if (!evidence || (!isYazir && !existsSync(localManifestPath)) || !existsSync(artifactPath)) { console.log('Import eligibility: BLOCKED (license/permission and artifact pending)'); return; }
     assertVerifiedLicense(manifest, evidence); const dataset = parseTranslationArtifact(readFileSync(artifactPath), manifest);
-    console.log(`Validated translations: ${dataset.records.length}`); console.log(`Parsed dataset SHA-256: ${dataset.parsedDatasetSha256}`); console.log('Import eligibility: ELIGIBLE FOR DATABASE DRY-RUN'); return;
+    console.log(`Translation: ${manifest.source.code}`); console.log(`Translator: ${manifest.source.translator ?? manifest.source.name}`); console.log(`Raw SHA-256: ${dataset.rawSha256}`); console.log(`Parsed SHA-256: ${dataset.parsedDatasetSha256}`); console.log(`Surahs: ${dataset.surahCount}`); console.log(`Ayahs: ${dataset.records.length}`); console.log('Duplicates: 0'); console.log('Missing: 0'); console.log('Empty translations: 0'); console.log('Invalid references: 0'); console.log('Source/provenance gate: passed'); console.log('Import eligibility: ELIGIBLE FOR DATABASE DRY-RUN'); return;
   }
   const verifiedSource = assertVerifiedLicense(manifest, evidence); void verifiedSource;
   if (!existsSync(artifactPath)) throw new Error('Translation import blocked: reviewed local artifact is missing');

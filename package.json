@@ -19,6 +19,8 @@
     "quran:import:tanzil": "pnpm --filter @islam-sevgisi/api exec ts-node src/modules/quran/import/tanzil.cli.ts import",
     "quran:translation:validate": "pnpm --filter @islam-sevgisi/api exec ts-node src/modules/quran/import/translation.cli.ts validate",
     "quran:translation:import": "pnpm --filter @islam-sevgisi/api exec ts-node src/modules/quran/import/translation.cli.ts import",
+    "quran:translation:validate:tr.yazir": "pnpm --filter @islam-sevgisi/api exec ts-node src/modules/quran/import/translation.cli.ts validate --source=tr.yazir",
+    "quran:translation:import:tr.yazir": "pnpm --filter @islam-sevgisi/api exec ts-node src/modules/quran/import/translation.cli.ts import --source=tr.yazir",
     "dhikr:validate:core": "pnpm --filter @islam-sevgisi/api exec ts-node src/modules/dhikr/import/dhikr.cli.ts validate",
     "dhikr:import:core": "pnpm --filter @islam-sevgisi/api exec ts-node src/modules/dhikr/import/dhikr.cli.ts import",
     "dhikr:routine:validate:core": "pnpm --filter @islam-sevgisi/api exec ts-node src/modules/dhikr/routine-import/routine.cli.ts validate",

@@ -1,43 +1,34 @@
 # Quran translation provenance and import policy
 
-## Current state
+## Current sources
 
-- Arabic: Tanzil Uthmani 1.1 — `IMPORTED / VERIFIED`.
-- Turkish meal candidate: Diyanet İşleri Başkanlığı Kur’an-ı Kerim Meali — `LICENSE / REDISTRIBUTION PERMISSION PENDING`.
-- Turkish meal imported: `NO`.
-- Transliteration: not selected.
-- Audio: not selected.
+- Arabic Quran text: Tanzil Uthmani 1.1. Its license and provenance are documented separately in `quran-data.md`.
+- Turkish translation: official Tanzil Quran Translations Repository identifier `tr.yazir`, displayed as Elmalılı Hamdi Yazır.
+- Diyanet: an unverified template only; no Diyanet artifact is included or importable without reviewed permission evidence.
 
-Tanzil Quran Text licensing does not apply to translations. Every translation source requires separate authoritative evidence. The production rule is: **no verified license and permission, no import**.
+Tanzil Quran Text licensing does not apply to translations. The official translation repository terms permit the listed translations for non-commercial purposes; other use requires permission from the translator or publisher. The Arabic CC BY 3.0 terms must never be represented as the `tr.yazir` translation license. Public/commercial production therefore remains subject to a separate permission/legal review.
 
-## License gate
+## Official artifact and integrity
 
-The importer requires a source-matched local evidence record with all of the following before it opens an artifact or connects to the database:
+Acquire `tr.yazir` only from `https://tanzil.net/trans/`, select `Text with aya numbers` (`txt-2`), and save the UTF-8 export as `database/quran/translations/artifacts/tr.yazir.txt`. Artifacts are intentionally gitignored and runtime API/web requests never contact Tanzil.
 
-- status `VERIFIED`;
-- a non-empty verification basis and timestamp;
-- redistribution explicitly allowed;
-- digital publication explicitly allowed;
-- commercial use explicitly allowed for this production pipeline;
-- non-empty license name, license URL, and attribution text;
-- exact agreement between the reviewed evidence and local import manifest.
+The tracked manifest records the provider, translation id, language, translator/display name, official repository and terms URL, acquisition format, snapshot label, counts and hashes:
 
-There is no force, skip-license, ignore-permission, remote URL, HTTP endpoint, startup import, or public API bypass. Tracked Diyanet files are deliberately `UNVERIFIED` examples and are not evidence.
+- raw SHA-256: `4c9a6bea6a1a093dde296c60fe22b7c5c06cdaedf808fb052c0589bd9910f926`;
+- parsed SHA-256: `e2185fab9c94d4eb892d8261de3d384db2864860352e3f734fb169c3669ca7f8`;
+- 114 surahs and 6,236 ayahs;
+- sample text hashes from the beginning, middle, Ayat al-Kursi, and end of the artifact.
 
-## Import workflow
+The validator removes only the structural `surah|ayah|` prefix and ignores official comment/footer lines. It preserves the meal payload exactly. Count, canonical surah boundaries, continuous ordering, duplicates, missing/extra references, empty text, raw hash, parsed hash, and sample drift are hard failures.
 
-Permission review → authoritative manual artifact acquisition → raw checksum → normalized record validation → deterministic parsed checksum → database mapping dry-run → transactional import → count and default-source verification.
-
-The normalized artifact is an ordered JSON record set containing `surahNumber`, `ayahNumber`, and exact `text`. The importer preserves the source payload and does not rewrite, correct, normalize, paraphrase, or summarize it. References are resolved exclusively against existing `quran_ayahs` through public surah and ayah numbers.
-
-Commands:
+## Commands
 
 ```text
-pnpm quran:translation:validate -- --source=diyanet
-pnpm quran:translation:import -- --source=diyanet --dry-run
-pnpm quran:translation:import -- --source=diyanet
+pnpm quran:translation:validate:tr.yazir
+pnpm quran:translation:import:tr.yazir -- --dry-run
+pnpm quran:translation:import:tr.yazir
 ```
 
-The current validation command reports the candidate as blocked. Both import variants fail with a non-zero exit until authoritative evidence and a reviewed artifact exist. Dry-run still enforces the complete license gate and performs database reference resolution, but writes zero rows.
+Validation never opens a database connection. Dry-run applies the provenance gate and validates all references against the existing canonical Quran database without writes. Import runs in one transaction, creates or verifies the source, inserts missing rows, verifies the final count and default-source rule, and commits. An exact rerun is a no-op; conflicting source metadata or meal text aborts and rolls back.
 
-Actual imports resolve/create one translation source and all 6,236 ayah mappings inside a transaction, insert or validate translations, verify the final count and default-source rule, then commit. Exact repeats are no-ops; conflicting text or source metadata causes rollback. The importer writes neither canonical Arabic text nor transliteration.
+The official Tanzil disclaimer says translations are not substitutes for the Quran text and Tanzil does not guarantee their authenticity or accuracy. The repository terms restrict translations to non-commercial use and separately restrict redistribution of the repository list. The tracked evidence enables only non-commercial engineering/import use; it is not production/commercial permission.

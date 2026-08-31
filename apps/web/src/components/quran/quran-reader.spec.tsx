@@ -4,7 +4,7 @@ import { QuranReader } from './quran-reader';
 
 const mocks = vi.hoisted(() => ({ list: vi.fn(), detail: vi.fn(), progress: vi.fn(), saveProgress: vi.fn(), bookmarks: vi.fn(), addBookmark: vi.fn(), removeBookmark: vi.fn(), reciters: vi.fn(), tracks: vi.fn(), auth: { status: 'ready', firebaseUser: { uid: 'safe' } } }));
 vi.mock('@/auth/auth-provider', () => ({ useAuth: () => mocks.auth }));
-vi.mock('@/quran/quran-api', () => ({ quranApi: { listSurahs: mocks.list, getSurah: mocks.detail, getProgress: mocks.progress, updateProgress: mocks.saveProgress, getBookmarks: mocks.bookmarks, bookmarkAyah: mocks.addBookmark, unbookmarkAyah: mocks.removeBookmark, getReciters: mocks.reciters, getAudioTracks: mocks.tracks } }));
+vi.mock('@/quran/quran-api', () => ({ YAZIR_TRANSLATION_CODE: 'tr.yazir', quranApi: { listSurahs: mocks.list, getSurah: mocks.detail, getProgress: mocks.progress, updateProgress: mocks.saveProgress, getBookmarks: mocks.bookmarks, bookmarkAyah: mocks.addBookmark, unbookmarkAyah: mocks.removeBookmark, getReciters: mocks.reciters, getAudioTracks: mocks.tracks } }));
 vi.mock('@/components/shell/app-shell', () => ({ AppShell: ({ children }: { children: React.ReactNode }) => <>{children}</>, PageHeader: ({ title }: { title: string }) => <h1>{title}</h1> }));
 const surahs = [
   { number: 1, nameArabic: 'الفاتحة', nameLatin: 'Al-Fatiha', nameTurkish: null, ayahCount: 1, revelationType: 'MECCAN', revelationOrder: 5 },
@@ -14,13 +14,22 @@ const exactArabic = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الر
 const detail = (number: 1 | 2) => ({ ...surahs[number - 1], arabicSource: { code: 'tanzil-uthmani-1.1', name: 'Tanzil Uthmani', publisher: 'Tanzil Project', sourceUrl: 'https://tanzil.net/', licenseName: 'CC BY 3.0', licenseUrl: null, version: '1.1', attributionText: 'Tanzil Project' }, translationSource: null, ayahs: [{ number: 1, globalNumber: number, arabicText: number === 1 ? exactArabic : 'الم', transliteration: null, translation: null }] });
 const saved = { surahNumber: 2, surahNameLatin: 'Al-Baqara', ayahNumber: 1, arabicText: 'الم', transliteration: null, translation: null, createdAt: '2026-01-01T00:00:00.000Z' };
 
+const translationSource = { code: 'tr.yazir', name: 'Elmalılı Hamdi Yazır', translator: 'Elmalılı Hamdi Yazır', languageCode: 'tr', source: 'Tanzil Project', version: 'official-export-2026-08-30', attributionText: 'Kaynak: Tanzil Project', isDefault: false };
+const translatedDetail = (number: 1 | 2) => { const value = detail(number); return { ...value, translationSource, ayahs: value.ayahs.map((ayah) => ({ ...ayah, translation: number === 1 ? 'Uzun ve özgün Tanzil Elmalılı meal fixture metni.' : 'İkinci sure meal fixture metni.' })) }; };
+
 describe('QuranReader', () => {
   beforeEach(() => {
     vi.clearAllMocks(); window.history.replaceState(null, '', '/quran'); Object.assign(mocks.auth, { status: 'ready', firebaseUser: { uid: 'safe' } });
-    mocks.list.mockResolvedValue(surahs); mocks.detail.mockImplementation((_user, number) => Promise.resolve(detail(number))); mocks.progress.mockResolvedValue({ progress: null }); mocks.saveProgress.mockResolvedValue({ surahNumber: 1, ayahNumber: 1, updatedAt: '2026-01-01T00:00:00.000Z' }); mocks.bookmarks.mockResolvedValue({ items: [], nextCursor: null, translationSource: null }); mocks.addBookmark.mockResolvedValue(undefined); mocks.removeBookmark.mockResolvedValue(undefined); mocks.reciters.mockResolvedValue({ items: [] }); mocks.tracks.mockResolvedValue({ surahNumber: 1, items: [] });
+    mocks.list.mockResolvedValue(surahs); mocks.detail.mockImplementation((_user, number) => Promise.resolve(translatedDetail(number))); mocks.progress.mockResolvedValue({ progress: null }); mocks.saveProgress.mockResolvedValue({ surahNumber: 1, ayahNumber: 1, updatedAt: '2026-01-01T00:00:00.000Z' }); mocks.bookmarks.mockResolvedValue({ items: [], nextCursor: null, translationSource: null }); mocks.addBookmark.mockResolvedValue(undefined); mocks.removeBookmark.mockResolvedValue(undefined); mocks.reciters.mockResolvedValue({ items: [] }); mocks.tracks.mockResolvedValue({ surahNumber: 1, items: [] });
   });
   it('loads real surahs, preserves exact Arabic and provenance without fake content or raw HTML', async () => {
     render(<QuranReader />); expect(await screen.findByText(exactArabic)).toHaveAttribute('dir', 'rtl'); expect(screen.getByText(/Metin kaynağı:/)).toHaveTextContent('Tanzil Uthmani — 1.1'); expect(document.body.textContent).not.toMatch(/meal olan Allah|Demo konum|fake reciter/i); expect(document.querySelector('[dangerouslySetInnerHTML]')).toBeNull();
+  });
+  it('renders the Elmalılı meal below Arabic with accessible semantics and one Tanzil attribution', async () => {
+    render(<QuranReader />); expect(await screen.findByText('Uzun ve özgün Tanzil Elmalılı meal fixture metni.')).toHaveAttribute('lang', 'tr'); expect(screen.getByText('Elmalılı Hamdi Yazır')).toBeVisible(); expect(screen.getByText('Meal: Elmalılı Hamdi Yazır')).toBeVisible(); expect(screen.getByText('Kaynak: Tanzil Project')).toBeVisible();
+  });
+  it('keeps Arabic reading available when the requested translation is unavailable', async () => {
+    mocks.detail.mockResolvedValue(detail(1)); render(<QuranReader />); expect(await screen.findByText(exactArabic)).toBeVisible(); expect(screen.getByText('Meal şu anda yüklenemedi.')).toBeVisible();
   });
   it('shows honest empty progress, bookmarks and audio availability', async () => {
     render(<QuranReader />); await screen.findByText(exactArabic); expect(screen.getByText('Henüz kaydedilmiş bir konum yok.')).toBeVisible(); expect(screen.getByText('Henüz kayıtlı ayet yok.')).toBeVisible(); expect(screen.getByText('Sesli okuma henüz kullanıma hazır değil.')).toBeVisible(); expect(document.querySelector('audio')).toBeNull();
@@ -68,6 +77,6 @@ describe('QuranReader', () => {
     Object.assign(mocks.auth, { status: 'unauthenticated', firebaseUser: null }); render(<QuranReader />); expect(screen.getByRole('link', { name: 'Devam Et' })).toHaveAttribute('href', '/login?returnTo=%2Fquran'); expect(mocks.list).not.toHaveBeenCalled(); expect(mocks.progress).not.toHaveBeenCalled(); expect(mocks.bookmarks).not.toHaveBeenCalled();
   });
   it('falls back safely from invalid deep links', async () => {
-    window.history.replaceState(null, '', '/quran?surah=nope&ayah=-1'); render(<QuranReader />); expect(await screen.findByText(exactArabic)).toBeVisible(); expect(mocks.detail).toHaveBeenCalledWith(mocks.auth.firebaseUser, 1);
+    window.history.replaceState(null, '', '/quran?surah=nope&ayah=-1'); render(<QuranReader />); expect(await screen.findByText(exactArabic)).toBeVisible(); expect(mocks.detail).toHaveBeenCalledWith(mocks.auth.firebaseUser, 1, 'tr.yazir');
   });
 });

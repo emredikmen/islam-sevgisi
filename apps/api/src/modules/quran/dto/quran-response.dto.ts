@@ -16,6 +16,7 @@ export class QuranTranslationSourceDto {
   @ApiProperty() name!: string;
   @ApiPropertyOptional({ nullable: true }) translator!: string | null;
   @ApiProperty() languageCode!: string;
+  @ApiPropertyOptional({ nullable: true }) source!: string | null;
   @ApiPropertyOptional({ nullable: true }) version!: string | null;
   @ApiPropertyOptional({ nullable: true, description: 'Attribution required by the content source' }) attributionText!: string | null;
   @ApiProperty() isDefault!: boolean;

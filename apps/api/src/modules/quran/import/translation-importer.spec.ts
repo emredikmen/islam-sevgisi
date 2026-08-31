@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { assertVerifiedLicense, parseTranslationArtifact, sha256Translation, TranslationDataset, TranslationImporter, TranslationImportManifest, TranslationImportStore, TranslationImportTransaction, TranslationLicenseEvidence, TranslationRecord } from './translation-importer';
+import { assertVerifiedLicense, parseTranslationArtifact, QURAN_SURAH_AYAH_COUNTS, sha256Translation, TranslationDataset, TranslationImporter, TranslationImportManifest, TranslationImportStore, TranslationImportTransaction, TranslationLicenseEvidence, TranslationRecord } from './translation-importer';
 
 const records: TranslationRecord[] = [
   { surahNumber: 1, ayahNumber: 1, text: '  Kaynak metin korunur.  ' },
@@ -17,6 +17,7 @@ describe('translation license gate', () => {
   ] as const)('blocks when %s is false', (field, message) => expect(() => assertVerifiedLicense(manifest(), evidence({ [field]: false }))).toThrow(message));
   it.each(['basis', 'verifiedAt', 'licenseName', 'licenseUrl', 'attributionText'] as const)('blocks missing %s', (field) => expect(() => assertVerifiedLicense(manifest(), evidence({ [field]: null }))).toThrow('fields are missing'));
   it('continues with fully verified synthetic evidence', () => expect(assertVerifiedLicense(manifest(), evidence())).toMatchObject({ code: 'synthetic', licenseName: 'Synthetic license' }));
+  it('permits verified non-commercial terms only for an explicitly non-commercial import', () => { const value = manifest(); value.usageScope = 'NON_COMMERCIAL'; value.license.commercialUseAllowed = false; expect(assertVerifiedLicense(value, evidence({ commercialUseAllowed: false }))).toMatchObject({ code: 'synthetic' }); });
   it('requires both evidence and manifest to be verified', () => { const value = manifest(); value.license.status = 'UNVERIFIED'; expect(() => assertVerifiedLicense(value, evidence())).toThrow('not VERIFIED'); });
   it('rejects conflicting manifest permission flags', () => { const value = manifest(); value.license.redistributionAllowed = false; expect(() => assertVerifiedLicense(value, evidence())).toThrow('permissions conflict'); });
   it('rejects a verified import without a deterministic source version', () => { const value = manifest(); value.source.version = null; expect(() => assertVerifiedLicense(value, evidence())).toThrow('source metadata'); });
@@ -44,6 +45,23 @@ describe('translation artifact validation', () => {
   it('rejects a missing surah partition', () => rejects([{ ...records[0] }, { ...records[0], ayahNumber: 2 }], 2, 2, 'Expected 2 surahs'));
   it('does not mutate the artifact buffer', () => { const raw = artifact(records); const before = Buffer.from(raw); parseTranslationArtifact(raw, manifestFor(raw), 2, 2); expect(raw).toEqual(before); });
   it('keeps source metadata deterministic', () => expect(manifest().source).toEqual(manifest().source));
+  it('parses official Tanzil txt-2 numbering, UTF-8 and canonical 114-surah ordering', () => {
+    const raw = tanzilArtifact(); const result = parseTranslationArtifact(raw, tanzilManifest(raw));
+    expect(result).toMatchObject({ surahCount: 114 }); expect(result.records).toHaveLength(6236); expect(result.records[0]).toEqual({ surahNumber: 1, ayahNumber: 1, text: 'Türkçe kaynak 1:1' }); expect(result.records.at(-1)).toEqual({ surahNumber: 114, ayahNumber: 6, text: 'Türkçe kaynak 114:6' });
+  });
+  it('rejects a missing, extra, duplicated or reordered Tanzil reference', () => {
+    const variants = [
+      tanzilArtifact().toString('utf8').replace(/^1\|2\|.*\r?\n/mu, ''),
+      `${tanzilArtifact().toString('utf8')}115|1|extra\n`,
+      tanzilArtifact().toString('utf8').replace(/^1\|2\|.*$/mu, '1|1|duplicate'),
+      tanzilArtifact().toString('utf8').replace(/^1\|2\|.*$/mu, '1|3|out of order'),
+    ];
+    for (const value of variants) { const raw = Buffer.from(value, 'utf8'); expect(() => parseTranslationArtifact(raw, tanzilManifest(raw))).toThrow(); }
+  });
+  it('rejects empty Tanzil text and pinned parsed checksum drift', () => {
+    const empty = Buffer.from(tanzilArtifact().toString('utf8').replace(/^1\|1\|.*$/mu, '1|1|   '), 'utf8'); expect(() => parseTranslationArtifact(empty, tanzilManifest(empty))).toThrow('empty');
+    const raw = tanzilArtifact(); const value = tanzilManifest(raw); value.parsedDatasetSha256 = 'f'.repeat(64); expect(() => parseTranslationArtifact(raw, value)).toThrow('source artifact changed');
+  });
 });
 
 describe('TranslationImporter', () => {
@@ -71,6 +89,8 @@ function evidence(overrides: Partial<TranslationLicenseEvidence> = {}): Translat
 function manifest(): TranslationImportManifest { return { provider: 'Synthetic', source: { code: 'synthetic', name: 'Synthetic translation', translator: 'Translator', languageCode: 'tr', publisher: 'Publisher', sourceUrl: 'https://example.test/source', version: '1', isDefault: true }, license: evidence(), artifact: { filename: 'fixture.json', sha256: '0'.repeat(64) }, expectedSurahCount: 2, expectedAyahCount: 2, parsedDatasetSha256: null, importerVersion: '1' }; }
 function artifact(value: TranslationRecord[]): Buffer { return Buffer.from(JSON.stringify(value), 'utf8'); }
 function manifestFor(raw: Buffer): TranslationImportManifest { const value = manifest(); value.artifact.sha256 = sha256Translation(raw); return value; }
+function tanzilArtifact(): Buffer { const lines = ['\ufeff# Tanzil fixture']; QURAN_SURAH_AYAH_COUNTS.forEach((count, index) => { for (let ayah = 1; ayah <= count; ayah += 1) lines.push(`${index + 1}|${ayah}|Türkçe kaynak ${index + 1}:${ayah}`); }); return Buffer.from(`${lines.join('\r\n')}\r\n`, 'utf8'); }
+function tanzilManifest(raw: Buffer): TranslationImportManifest { const value = manifestFor(raw); value.provider = 'Tanzil Project'; value.artifact.format = 'tanzil-txt-2'; value.expectedSurahCount = 114; value.expectedAyahCount = 6236; return value; }
 function rejects(value: TranslationRecord[], count: number, surahs: number, message: string): void { const raw = artifact(value); const valueManifest = manifestFor(raw); valueManifest.expectedAyahCount = count; valueManifest.expectedSurahCount = surahs; expect(() => parseTranslationArtifact(raw, valueManifest, count, surahs)).toThrow(message); }
 function dataset(): TranslationDataset { return { records, rawSha256: 'a'.repeat(64), parsedDatasetSha256: 'b'.repeat(64), surahCount: 2 }; }
 function setup(result = { inserted: 2, unchanged: 0 }) {

@@ -1,0 +1,44 @@
+{
+  "provider": "Tanzil Project",
+  "usageScope": "NON_COMMERCIAL",
+  "source": {
+    "code": "tr.yazir",
+    "name": "Elmalılı Hamdi Yazır",
+    "translator": "Elmalılı Hamdi Yazır",
+    "languageCode": "tr",
+    "publisher": "Tanzil Project",
+    "sourceUrl": "https://tanzil.net/trans/",
+    "version": "official-export-2026-08-30",
+    "isDefault": false
+  },
+  "license": {
+    "sourceCode": "tr.yazir",
+    "status": "VERIFIED",
+    "basis": "Official Tanzil Quran Translations Repository Terms of Use reviewed on 2026-08-30",
+    "verifiedAt": "2026-08-30T00:00:00.000Z",
+    "redistributionAllowed": true,
+    "commercialUseAllowed": false,
+    "digitalPublicationAllowed": true,
+    "attributionRequired": false,
+    "licenseName": "Tanzil Quran Translations Terms of Use (non-commercial use only)",
+    "licenseUrl": "https://tanzil.net/trans/",
+    "attributionText": "Kaynak: Tanzil Project",
+    "notes": "The official terms permit non-commercial use. Commercial/public production use requires separate permission review; the Arabic Quran Text CC BY 3.0 terms do not apply to this translation. The repository list itself may not be redistributed without Tanzil permission."
+  },
+  "artifact": {
+    "filename": "tr.yazir.txt",
+    "sha256": "4c9a6bea6a1a093dde296c60fe22b7c5c06cdaedf808fb052c0589bd9910f926",
+    "format": "tanzil-txt-2",
+    "samples": [
+      { "surahNumber": 1, "ayahNumber": 1, "textSha256": "487450009c92eb931ec4d54ff6e5f31434de7ccda90219b7f0eaf23e56d2e5ea" },
+      { "surahNumber": 2, "ayahNumber": 1, "textSha256": "dbdf1099d66a6de9c749c54cdb76a49846345c9c77cc87bf1af01ff29b421f6e" },
+      { "surahNumber": 2, "ayahNumber": 255, "textSha256": "7c2a9b32062ee31f9c882a542c6a80ef2ed0d623edab7f9626c3525e313d1338" },
+      { "surahNumber": 36, "ayahNumber": 1, "textSha256": "b34298a9a43de466ea566b8c615454047bd6edcee298a6e920c332320b656148" },
+      { "surahNumber": 114, "ayahNumber": 6, "textSha256": "757487f594b882c1a85867c5876c3e572655315ad8624991a81ba3a366f548fd" }
+    ]
+  },
+  "expectedSurahCount": 114,
+  "expectedAyahCount": 6236,
+  "parsedDatasetSha256": "e2185fab9c94d4eb892d8261de3d384db2864860352e3f734fb169c3669ca7f8",
+  "importerVersion": "1"
+}
