@@ -1,0 +1,46 @@
+databaseChangeLog:
+  - changeSet:
+      id: 051-create-post-comments
+      author: islam-sevgisi
+      changes:
+        - createTable:
+            tableName: post_comments
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, primaryKeyName: pk_post_comments, nullable: false } }
+              - column: { name: post_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: author_user_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: body, type: varchar(2000), constraints: { nullable: false } }
+              - column: { name: status, type: varchar(20), defaultValue: ACTIVE, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: deleted_at, type: timestamptz }
+        - addForeignKeyConstraint: { constraintName: fk_post_comments_post, baseTableName: post_comments, baseColumnNames: post_id, referencedTableName: posts, referencedColumnNames: id, onDelete: CASCADE }
+        - addForeignKeyConstraint: { constraintName: fk_post_comments_author, baseTableName: post_comments, baseColumnNames: author_user_id, referencedTableName: users, referencedColumnNames: id, onDelete: CASCADE }
+        - sql: { sql: "ALTER TABLE post_comments ADD CONSTRAINT ck_post_comments_status CHECK (status IN ('ACTIVE','DELETED','REMOVED'))" }
+        - sql: { sql: "ALTER TABLE post_comments ADD CONSTRAINT ck_post_comments_body CHECK (length(btrim(body)) > 0)" }
+        - createIndex:
+            tableName: post_comments
+            indexName: idx_post_comments_post_order
+            columns: [{ column: { name: post_id } }, { column: { name: created_at } }, { column: { name: id } }]
+        - createIndex:
+            tableName: post_comments
+            indexName: idx_post_comments_author
+            columns: [{ column: { name: author_user_id } }]
+        - createTable:
+            tableName: post_comment_likes
+            columns:
+              - column: { name: id, type: uuid, defaultValueComputed: gen_random_uuid(), constraints: { primaryKey: true, primaryKeyName: pk_post_comment_likes, nullable: false } }
+              - column: { name: comment_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: user_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamptz, defaultValueComputed: CURRENT_TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint: { constraintName: fk_post_comment_likes_comment, baseTableName: post_comment_likes, baseColumnNames: comment_id, referencedTableName: post_comments, referencedColumnNames: id, onDelete: CASCADE }
+        - addForeignKeyConstraint: { constraintName: fk_post_comment_likes_user, baseTableName: post_comment_likes, baseColumnNames: user_id, referencedTableName: users, referencedColumnNames: id, onDelete: CASCADE }
+        - addUniqueConstraint: { tableName: post_comment_likes, columnNames: user_id, comment_id, constraintName: uq_post_comment_likes_pair }
+        - createIndex:
+            tableName: post_comment_likes
+            indexName: idx_post_comment_likes_comment
+            columns: [{ column: { name: comment_id } }]
+        - createIndex:
+            tableName: post_comment_likes
+            indexName: idx_post_comment_likes_user
+            columns: [{ column: { name: user_id } }]

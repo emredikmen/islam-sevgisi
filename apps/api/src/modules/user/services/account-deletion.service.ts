@@ -72,6 +72,8 @@ export class AccountDeletionService {
   private advance(id:string,stage:DeletionJob['stage']):Promise<unknown>{return this.dataSource.query("UPDATE account_deletion_jobs SET stage=$2,status='PENDING',error_code=NULL,updated_at=now() WHERE id=$1",[id,stage]);}
   private cleanupDatabase(job:DeletionJob):Promise<void>{return this.dataSource.transaction(async manager=>{
     await manager.query('DELETE FROM profiles WHERE user_id=$1',[job.userId]);
+    await manager.query('DELETE FROM post_comment_likes WHERE user_id=$1',[job.userId]);
+    await manager.query('DELETE FROM post_comments WHERE author_user_id=$1',[job.userId]);
     await manager.query('DELETE FROM posts WHERE author_user_id=$1',[job.userId]);
     await manager.query('DELETE FROM media_uploads WHERE owner_user_id=$1',[job.userId]);
     for(const table of ['post_likes','post_bookmarks','quran_progress','quran_bookmarks','dhikr_goals','dhikr_progress','dhikr_count_operations','hadith_bookmarks','notification_preferences','dhikr_reminders'])await manager.query(`DELETE FROM ${table} WHERE user_id=$1`,[job.userId]);

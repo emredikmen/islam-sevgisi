@@ -15,7 +15,7 @@ import { MediaAttachmentError } from '../media-attachment.error';
 export interface PostRow {
   id: string; authorUserId: string; content: string | null; createdAt: Date;
   username: string; displayName: string; avatarUrl: string | null; accountType: AccountType;
-  likeCount: string; isLiked: boolean; isBookmarked: boolean;
+  likeCount: string; commentCount?: string; isLiked: boolean; isBookmarked: boolean;
   cursorCreatedAt?: Date; cursorId?: string;
 }
 export interface PostCursor { createdAt: Date; id: string; }
@@ -150,6 +150,7 @@ export class PostRepository {
       .addSelect('profile.username', 'username').addSelect('profile.display_name', 'displayName')
       .addSelect('profile.avatar_url', 'avatarUrl').addSelect('profile.account_type', 'accountType')
       .addSelect('(SELECT COUNT(*) FROM post_likes counted_like WHERE counted_like.post_id = post.id)', 'likeCount')
+      .addSelect(`(SELECT COUNT(*) FROM post_comments counted_comment JOIN users comment_author ON comment_author.id=counted_comment.author_user_id WHERE counted_comment.post_id=post.id AND counted_comment.status='ACTIVE' AND counted_comment.deleted_at IS NULL AND comment_author.status='ACTIVE' AND comment_author.deleted_at IS NULL ${requesterUserId ? "AND NOT EXISTS(SELECT 1 FROM user_blocks comment_block WHERE (comment_block.blocker_user_id=:requesterUserId AND comment_block.blocked_user_id=counted_comment.author_user_id) OR (comment_block.blocker_user_id=counted_comment.author_user_id AND comment_block.blocked_user_id=:requesterUserId))" : ''})`, 'commentCount')
       .addSelect(personalStateUserId ? 'EXISTS(SELECT 1 FROM post_likes own_like WHERE own_like.post_id = post.id AND own_like.user_id = :requesterUserId)' : 'FALSE', 'isLiked')
       .addSelect(personalStateUserId ? 'EXISTS(SELECT 1 FROM post_bookmarks own_bookmark WHERE own_bookmark.post_id = post.id AND own_bookmark.user_id = :requesterUserId)' : 'FALSE', 'isBookmarked')
       .where('post.status = :postStatus AND post.deleted_at IS NULL', { postStatus: PostStatus.ACTIVE })

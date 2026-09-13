@@ -75,3 +75,4 @@ databaseChangeLog:
   - include: { file: changelog/048-extend-reports-for-moderation.yaml, relativeToChangelogFile: true }
   - include: { file: changelog/049-create-moderation-audit-logs.yaml, relativeToChangelogFile: true }
   - include: { file: changelog/050-create-account-deletion-jobs.yaml, relativeToChangelogFile: true }
+  - include: { file: changelog/051-create-post-comments.yaml, relativeToChangelogFile: true }

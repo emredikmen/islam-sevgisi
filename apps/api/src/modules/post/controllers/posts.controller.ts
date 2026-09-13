@@ -1,12 +1,14 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post as HttpPost, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post as HttpPost, Query, UseGuards } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiBearerAuth, ApiCreatedResponse, ApiForbiddenResponse, ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
 import { CurrentIdentity } from '../../auth/current-identity.decorator';
 import { FirebaseAuthGuard } from '../../auth/firebase-auth.guard';
 import { AuthenticatedIdentity } from '../../auth/models/authenticated-identity';
 import { CreateUserReportDto } from '../../user/dto/create-user-report.dto';
 import { CreatePostDto } from '../dto/create-post.dto';
+import { CommentListQueryDto, CommentListResponseDto, CommentResponseDto, CreateCommentDto } from '../dto/comment.dto';
 import { PostResponseDto } from '../dto/post-response.dto';
 import { PostService } from '../services/post.service';
+import { CommentService } from '../services/comment.service';
 
 @ApiTags('posts') @ApiBearerAuth('firebase-auth') @UseGuards(FirebaseAuthGuard)
 @ApiUnauthorizedResponse({ description: 'Firebase authentication failed' })
@@ -15,7 +17,11 @@ import { PostService } from '../services/post.service';
 @ApiNotFoundResponse({ description: 'Post was not found or is not visible' })
 @Controller({ path: 'posts', version: '1' })
 export class PostsController {
-  constructor(private readonly posts: PostService) {}
+  constructor(private readonly posts: PostService,private readonly comments:CommentService) {}
+  @HttpPost(':postId/comments') @ApiCreatedResponse({type:CommentResponseDto})
+  createComment(@CurrentIdentity() identity:AuthenticatedIdentity,@Param('postId',new ParseUUIDPipe({version:'4'})) postId:string,@Body() input:CreateCommentDto){return this.comments.create(identity,postId,input);}
+  @Get(':postId/comments') @ApiOkResponse({type:CommentListResponseDto})
+  listComments(@CurrentIdentity() identity:AuthenticatedIdentity,@Param('postId',new ParseUUIDPipe({version:'4'})) postId:string,@Query() query:CommentListQueryDto){return this.comments.list(identity,postId,query);}
   @HttpPost() @ApiOperation({ summary: 'Create a text and/or media post' }) @ApiCreatedResponse({ type: PostResponseDto })
   @ApiBadRequestResponse({ description: 'Post content or media upload ids are invalid' }) @ApiForbiddenResponse({ description: 'Registration, active account, and profile onboarding are required' })
   @ApiUnauthorizedResponse({ description: 'Firebase authentication failed' })

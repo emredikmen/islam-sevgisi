@@ -25,6 +25,7 @@ export class SearchRepository {
     return this.dataSource.query<PostSearchRow[]>(`
       SELECT p.id,p.content,p.created_at AS "createdAt",pr.username,pr.display_name AS "displayName",pr.avatar_url AS "avatarUrl",pr.account_type AS "accountType",
         (SELECT count(*) FROM post_likes pl WHERE pl.post_id=p.id)::text AS "likeCount",
+        (SELECT count(*) FROM post_comments pc JOIN users ca ON ca.id=pc.author_user_id WHERE pc.post_id=p.id AND pc.status='ACTIVE' AND pc.deleted_at IS NULL AND ca.status='ACTIVE' AND ca.deleted_at IS NULL AND NOT EXISTS(SELECT 1 FROM user_blocks cb WHERE (cb.blocker_user_id=$1 AND cb.blocked_user_id=pc.author_user_id) OR (cb.blocker_user_id=pc.author_user_id AND cb.blocked_user_id=$1)))::text AS "commentCount",
         ${includePersonalState ? 'EXISTS(SELECT 1 FROM post_likes pl WHERE pl.post_id=p.id AND pl.user_id=$1)' : 'false'} AS "isLiked",
         ${includePersonalState ? 'EXISTS(SELECT 1 FROM post_bookmarks pb WHERE pb.post_id=p.id AND pb.user_id=$1)' : 'false'} AS "isBookmarked"
       FROM posts p JOIN users u ON u.id=p.author_user_id JOIN profiles pr ON pr.user_id=u.id

@@ -129,7 +129,7 @@ export class PostService {
 
   private toResponse(row: PostRow, includePersonalState: boolean, mediaRows: PostMediaRow[]): PostResponseDto {
     return { id: row.id, content: row.content, author: { username: row.username, displayName: row.displayName,
-      avatarUrl: row.avatarUrl, accountType: row.accountType }, media: mediaRows.map((media) => this.toMediaResponse(media)), likeCount: Number(row.likeCount),
+      avatarUrl: row.avatarUrl, accountType: row.accountType }, media: mediaRows.map((media) => this.toMediaResponse(media)), likeCount: Number(row.likeCount), commentCount: Number(row.commentCount ?? 0),
       isLiked: includePersonalState && Boolean(row.isLiked), isBookmarked: includePersonalState && Boolean(row.isBookmarked),
       createdAt: this.asDate(row.createdAt).toISOString() };
   }

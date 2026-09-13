@@ -25,6 +25,7 @@ export class PostResponseDto {
   @ApiProperty({ type: PostAuthorDto }) author!: PostAuthorDto;
   @ApiProperty({ type: [PostMediaResponseDto] }) media!: PostMediaResponseDto[];
   @ApiProperty() likeCount!: number;
+  @ApiProperty() commentCount!: number;
   @ApiProperty() isLiked!: boolean;
   @ApiProperty() isBookmarked!: boolean;
   @ApiProperty({ format: 'date-time' }) createdAt!: string;

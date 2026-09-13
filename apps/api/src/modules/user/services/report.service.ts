@@ -35,6 +35,12 @@ export class ReportService {
     await this.submit(reporter.id, ReportTargetType.POST, postId, input);
   }
 
+  async reportComment(identity: AuthenticatedIdentity, commentId: string, authorUserId: string, input: CreateUserReportDto): Promise<void> {
+    const reporter = await this.users.requireActiveByFirebaseUid(identity.firebaseUid);
+    if (reporter.id === authorUserId) throw new BadRequestException('Users cannot report their own comments');
+    await this.submit(reporter.id, ReportTargetType.COMMENT, commentId, input);
+  }
+
   private async submit(reporterUserId: string, targetType: ReportTargetType, targetId: string, input: CreateUserReportDto): Promise<void> {
     if (await this.reports.findActiveDuplicate(reporterUserId, targetType, targetId, input.reason)) return;
     const report = this.reports.create({
