@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 052-enable-comment-moderation
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: ALTER TABLE moderation_audit_logs DROP CONSTRAINT ck_moderation_audit_action; ALTER TABLE moderation_audit_logs ADD CONSTRAINT ck_moderation_audit_action CHECK (action IN ('REPORT_CLAIMED','REPORT_RELEASED','REPORT_RESOLVED','REPORT_REJECTED','POST_REMOVED','POST_RESTORED','COMMENT_REMOVED','COMMENT_RESTORED','USER_SUSPENDED','USER_REACTIVATED'));
+        - sql:
+            sql: ALTER TABLE moderation_audit_logs DROP CONSTRAINT ck_moderation_audit_target_type; ALTER TABLE moderation_audit_logs ADD CONSTRAINT ck_moderation_audit_target_type CHECK (target_type IN ('REPORT','POST','COMMENT','USER'));
