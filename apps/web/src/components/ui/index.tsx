@@ -38,7 +38,7 @@ export function Badge({ children, tone = 'neutral' }: { children: ReactNode; ton
 }
 
 export function VerifiedBadge() {
-  return <span className="verified-badge" title="Doğrulanmış hesap" aria-label="Doğrulanmış hesap"><BadgeCheck size={17} /></span>;
+  return <span className="verified-badge" title={'Do\u011frulanm\u0131\u015f hesap'} aria-label={'Do\u011frulanm\u0131\u015f hesap'}><BadgeCheck size={17} /></span>;
 }
 
 export function OfficialBadge() {
