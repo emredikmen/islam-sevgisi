@@ -25,5 +25,6 @@
     "dhikr:import:core": "pnpm --filter @islam-sevgisi/api exec ts-node src/modules/dhikr/import/dhikr.cli.ts import",
     "dhikr:routine:validate:core": "pnpm --filter @islam-sevgisi/api exec ts-node src/modules/dhikr/routine-import/routine.cli.ts validate",
     "dhikr:routine:import:core": "pnpm --filter @islam-sevgisi/api exec ts-node src/modules/dhikr/routine-import/routine.cli.ts import"
+    ,"account-deletion:retry": "pnpm --filter @islam-sevgisi/api exec ts-node src/modules/user/account-deletion.cli.ts"
   }
 }

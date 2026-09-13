@@ -21,6 +21,7 @@ describe('FirebaseIdentityTokenVerifier', () => {
       phoneNumber: '+905555555555',
       signInProvider: 'password',
       isAnonymous: false,
+      authTime: 1,
     });
     expect(verifyIdToken).toHaveBeenCalledWith('verified-token');
   });
@@ -36,6 +37,7 @@ describe('FirebaseIdentityTokenVerifier', () => {
       firebaseUid: 'anonymous-uid',
       signInProvider: 'anonymous',
       isAnonymous: true,
+      authTime: 1,
     });
   });
 

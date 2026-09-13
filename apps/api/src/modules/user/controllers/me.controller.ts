@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Patch, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Patch, Query, UseGuards } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -20,13 +20,18 @@ import { AccountService } from '../services/account.service';
 import { BlockService } from '../services/block.service';
 import { FollowListQueryDto } from '../dto/follow-list-query.dto';
 import { BlockedUserListResponseDto } from '../dto/blocked-user-list-response.dto';
+import { AccountDeletionService } from '../services/account-deletion.service';
 
 @ApiTags('me')
 @ApiBearerAuth('firebase-auth')
 @UseGuards(FirebaseAuthGuard)
 @Controller({ path: 'me', version: '1' })
 export class MeController {
-  constructor(private readonly accounts: AccountService, private readonly blocks: BlockService) {}
+  constructor(private readonly accounts: AccountService, private readonly blocks: BlockService, private readonly deletion:AccountDeletionService) {}
+
+  @Delete('account') @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({summary:'Permanently delete the authenticated account and owned application data'})
+  deleteAccount(@CurrentIdentity() identity:AuthenticatedIdentity):Promise<void>{return this.deletion.deleteCurrent(identity);}
 
   @Get()
   @ApiOperation({ summary: 'Get the authenticated application user and profile' })

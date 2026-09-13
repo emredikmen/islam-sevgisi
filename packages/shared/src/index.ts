@@ -7,6 +7,7 @@ export enum UserStatus {
   ACTIVE = 'ACTIVE',
   SUSPENDED = 'SUSPENDED',
   DELETED = 'DELETED',
+  DELETION_PENDING = 'DELETION_PENDING',
 }
 
 export enum AccountType {

@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { User } from 'firebase/auth';
-import { apiFetch } from '@/lib/api-client';
+import { ApiClientError, apiFetch } from '@/lib/api-client';
 import { mapAuthError } from '@/lib/auth-errors';
 import { firebaseAuthAdapter, type AuthAdapter } from './firebase-auth-adapter';
 import type { ApplicationProfile, ApplicationUser, ProfileInput } from './types';
@@ -25,6 +25,7 @@ interface AuthContextValue {
   getIdToken(): Promise<string>;
   refreshApplicationUser(): Promise<void>;
   completeOnboarding(input: ProfileInput): Promise<void>;
+  deleteAccount(password?:string):Promise<void>;
 }
 
 type ApiRequest = (user: User | null, path: string, init?: RequestInit) => Promise<unknown>;
@@ -117,7 +118,8 @@ export function AuthProvider({ children, adapter = firebaseAuthAdapter, request 
     signOut: async () => { setError(null); await adapter.signOut(); setFirebaseUser(null); setApplicationUser(null); setStatus('unauthenticated'); },
     getIdToken: async () => { const user = currentUserRef.current; if (!user) throw new Error('Oturum bulunamadı.'); return user.getIdToken(); },
     refreshApplicationUser, completeOnboarding,
-  }), [adapter, applicationUser, completeOnboarding, error, firebaseUser, refreshApplicationUser, run, status]);
+    deleteAccount:async(password)=>{const user=currentUserRef.current;if(!user)throw new Error('Oturum bulunamadı.');try{await request(user,'/v1/me/account',{method:'DELETE'});}catch(cause){if(cause instanceof ApiClientError&&cause.status===428&&adapter.reauthenticateForDeletion){await adapter.reauthenticateForDeletion(user,password);await request(user,'/v1/me/account',{method:'DELETE'});}else throw cause;}await adapter.signOut();currentUserRef.current=null;setFirebaseUser(null);setApplicationUser(null);setStatus('unauthenticated');},
+  }), [adapter, applicationUser, completeOnboarding, error, firebaseUser, refreshApplicationUser, request, run, status]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

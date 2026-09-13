@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Bell, ChevronRight, Clock3, Shield } from 'lucide-react';
+import { Bell, ChevronRight, Clock3, Shield, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/auth/auth-provider';
 import { AppShell, PageHeader } from '@/components/shell/app-shell';
@@ -9,6 +9,7 @@ import { Button, Card, Skeleton } from '@/components/ui';
 import { ApiClientError } from '@/lib/api-client';
 import { notificationApi } from '@/notifications/notification-api';
 import type { NotificationPreference, NotificationType } from '@/notifications/types';
+import { AccountDeletionCard } from './account-deletion-card';
 
 const details: Record<NotificationType, { title: string; description: string }> = {
   DHIKR_REMINDER: {
@@ -95,5 +96,5 @@ export function NotificationSettings() {
   return <Shell><PageHeader title="Ayarlar" description="Hesabınıza ait tercihleri yönetin." /><section className="settings-section" aria-labelledby="notification-title"><header><Bell aria-hidden="true" /><div><h2 id="notification-title">Bildirimler</h2><p>Tercihleriniz açık onayla kaydedilir.</p></div></header>{loading ? <Loading /> : loadError ? <Card className="state state--error"><p role="alert">{loadError}</p><Button onClick={() => void load()}>Tekrar Dene</Button></Card> : <div className="preference-list">{items.map((item) => <Card className="preference-row" key={item.type}><div><label htmlFor={`preference-${item.type}`}>{details[item.type].title}</label><p>{details[item.type].description}</p>{saveErrors[item.type] && <small id={`error-${item.type}`} role="alert">{saveErrors[item.type]}</small>}</div><span className="switch"><input id={`preference-${item.type}`} type="checkbox" role="switch" checked={item.enabled} aria-describedby={saveErrors[item.type] ? `error-${item.type}` : undefined} onChange={(event) => change(item.type, event.target.checked)} /><span aria-hidden="true" /></span>{saving[item.type] && <small role="status">Kaydediliyor…</small>}</Card>)}</div>}<Card className="delivery-boundary"><Clock3 aria-hidden="true" /><div><h3>Tercih ve gönderim farklıdır</h3><p>Bildirim tercihleriniz ve zikir hatırlatma tanımlarınız kaydedilir. Bildirim gönderim altyapısı, scheduler ve browser push henüz etkin değildir.</p><Link className="button button--secondary" href="/dhikr">Zikir hatırlatmalarını yönet</Link></div></Card></section><section className="settings-section" aria-labelledby="privacy-title"><header><Shield aria-hidden="true" /><div><h2 id="privacy-title">Gizlilik</h2><p>Sosyal deneyimindeki görünürlük tercihlerini yönet.</p></div></header><Link className="settings-link-card" href="/settings/blocked-users"><span><strong>Engellenen Kullanıcılar</strong><small>Engellediğin kişileri görüntüle ve yönet</small></span><ChevronRight aria-hidden="true" /></Link></section></Shell>;
 }
 
-function Shell({ children }: { children: React.ReactNode }) { return <AppShell activePath="/settings" layout="wide">{children}</AppShell>; }
+function Shell({ children }: { children: React.ReactNode }) { const auth=useAuth(); return <AppShell activePath="/settings" layout="wide">{children}{auth.firebaseUser&&typeof auth.deleteAccount==='function'&&<section className="settings-section" aria-labelledby="account-title"><header><Trash2 aria-hidden="true"/><div><h2 id="account-title">Hesap</h2><p>Hesabına ait kalıcı işlemleri yönet.</p></div></header><AccountDeletionCard/></section>}</AppShell>; }
 function Loading() { return <div className="settings-loading" role="status" aria-label="Bildirim tercihleri yükleniyor"><Skeleton /><Skeleton /></div>; }

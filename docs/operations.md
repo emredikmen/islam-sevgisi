@@ -45,6 +45,7 @@ For a manual logical backup, use `pg_dump` in custom format with credentials sup
 7. Wait for `/health/ready` to succeed before traffic cutover.
 8. Smoke-test the representative public and authenticated paths appropriate to the environment.
 9. Check request completion logs, error rate, and dependency health without exposing payloads or secrets.
+   Include an account-deletion smoke in a disposable environment: recent re-auth, owned-media removal, Firebase sign-in rejection, public profile/search absence, and completed deletion-job state.
 10. Confirm the compatible application rollback artifact and the reviewed forward database recovery plan.
 
 The image must not contain `.env`, service-account files, local fixtures, build caches, or source credentials. Production origins, proxy hops, body limit, and rate-limit values must be explicit. Firebase, R2, and Diyanet credentials must be scoped, and optional integrations must remain disabled when unused.

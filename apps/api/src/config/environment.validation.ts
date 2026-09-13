@@ -49,4 +49,5 @@ export const environmentValidationSchema = Joi.object({
   EMUSHAF_PRAYER_TIMES_TIMEOUT_MS: Joi.number().integer().min(1000).max(30000).default(8000),
   PRAYER_TIMES_CACHE_TTL_SECONDS: Joi.number().integer().min(1).max(86400).default(14400),
   PRAYER_TIMES_CACHE_MAX_ENTRIES: Joi.number().integer().min(1).max(10000).default(1000),
+  ACCOUNT_DELETION_MAX_AUTH_AGE_SECONDS: Joi.number().integer().min(60).max(3600).default(300),
 });

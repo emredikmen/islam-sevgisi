@@ -6,7 +6,7 @@ import { Profile } from './profile.entity';
 
 @Entity({ name: 'users' })
 @Check('ck_users_user_type', `"user_type" IN ('GUEST', 'REGISTERED')`)
-@Check('ck_users_status', `"status" IN ('ACTIVE', 'SUSPENDED', 'DELETED')`)
+@Check('ck_users_status', `"status" IN ('ACTIVE', 'SUSPENDED', 'DELETION_PENDING', 'DELETED')`)
 @Index('idx_users_status', ['status'])
 @Index('idx_users_email', ['email'])
 export class User {

@@ -25,6 +25,7 @@ export class FirebaseIdentityTokenVerifier extends IdentityTokenVerifier {
       ...(decodedToken.phone_number ? { phoneNumber: decodedToken.phone_number } : {}),
       signInProvider,
       isAnonymous: signInProvider === 'anonymous',
+      authTime: decodedToken.auth_time,
     };
   }
 }

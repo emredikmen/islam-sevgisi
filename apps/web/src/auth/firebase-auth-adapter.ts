@@ -9,6 +9,8 @@ import {
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
   type User,
 } from 'firebase/auth';
 import { getFirebaseClient } from '@/lib/firebase-client';
@@ -21,6 +23,7 @@ export interface AuthAdapter {
   signInWithEmail(currentUser: User | null, email: string, password: string): Promise<User>;
   signInWithGoogle(currentUser: User | null): Promise<User>;
   signOut(): Promise<void>;
+  reauthenticateForDeletion?(user:User,password?:string):Promise<void>;
 }
 
 export const firebaseAuthAdapter: AuthAdapter = {
@@ -52,5 +55,14 @@ export const firebaseAuthAdapter: AuthAdapter = {
   async signOut() {
     const { auth } = await getFirebaseClient();
     await signOut(auth);
+  },
+  async reauthenticateForDeletion(user,password){
+    const providers=user.providerData.map(item=>item.providerId);
+    if(user.isAnonymous)return;
+    if(providers.includes('password')){
+      if(!user.email||!password)throw new AuthFlowError('auth/password-required');
+      await reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,password));return;
+    }
+    await reauthenticateWithPopup(user,new GoogleAuthProvider());
   },
 };

@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 050-create-account-deletion-jobs
+      author: islam-sevgisi
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE users DROP CONSTRAINT ck_users_status;
+              ALTER TABLE users ADD CONSTRAINT ck_users_status CHECK (status IN ('ACTIVE','SUSPENDED','DELETION_PENDING','DELETED'));
+              CREATE TABLE account_deletion_jobs (
+                id uuid DEFAULT gen_random_uuid() CONSTRAINT pk_account_deletion_jobs PRIMARY KEY,
+                user_id uuid NOT NULL CONSTRAINT uq_account_deletion_jobs_user UNIQUE,
+                firebase_uid varchar(128),
+                status varchar(20) NOT NULL DEFAULT 'PENDING',
+                stage varchar(30) NOT NULL DEFAULT 'INTENT_RECORDED',
+                error_code varchar(60),
+                started_at timestamptz NOT NULL DEFAULT now(),
+                updated_at timestamptz NOT NULL DEFAULT now(),
+                completed_at timestamptz,
+                CONSTRAINT fk_account_deletion_jobs_user FOREIGN KEY (user_id) REFERENCES users(id),
+                CONSTRAINT ck_account_deletion_jobs_status CHECK (status IN ('PENDING','FAILED','COMPLETED')),
+                CONSTRAINT ck_account_deletion_jobs_stage CHECK (stage IN ('INTENT_RECORDED','STORAGE_DELETED','FIREBASE_DELETED','COMPLETED'))
+              );
+              CREATE INDEX idx_account_deletion_jobs_status_updated ON account_deletion_jobs(status, updated_at, id);

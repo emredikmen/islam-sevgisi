@@ -4,4 +4,5 @@ export interface AuthenticatedIdentity {
   phoneNumber?: string;
   signInProvider: string;
   isAnonymous: boolean;
+  authTime?: number;
 }

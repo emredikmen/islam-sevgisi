@@ -23,11 +23,13 @@ import { UserService } from './services/user.service';
 import { AccountService } from './services/account.service';
 import { BlockService } from './services/block.service';
 import { ReportService } from './services/report.service';
+import { AccountDeletionService } from './services/account-deletion.service';
+import { StorageModule } from '../storage/storage.module';
 
 @Module({
-  imports: [AuthModule, TypeOrmModule.forFeature([User, Profile, Device, Follow, UserBlock, Report])],
+  imports: [AuthModule, StorageModule, TypeOrmModule.forFeature([User, Profile, Device, Follow, UserBlock, Report])],
   controllers: [SessionController, MeController, UsersController],
-  providers: [UserRepository, ProfileRepository, DeviceRepository, FollowRepository, UserBlockRepository, ReportRepository, UserService, ProfileService, DeviceService, BlockService, FollowService, ReportService, AccountService],
+  providers: [UserRepository, ProfileRepository, DeviceRepository, FollowRepository, UserBlockRepository, ReportRepository, UserService, ProfileService, DeviceService, BlockService, FollowService, ReportService, AccountService, AccountDeletionService],
   exports: [UserService, ProfileService, DeviceService, FollowService, BlockService, ReportService],
 })
 export class UserModule {}

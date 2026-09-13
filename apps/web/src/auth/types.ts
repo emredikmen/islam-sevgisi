@@ -1,5 +1,5 @@
 export type ApplicationUserType = 'GUEST' | 'REGISTERED';
-export type ApplicationUserStatus = 'ACTIVE' | 'SUSPENDED' | 'DELETED';
+export type ApplicationUserStatus = 'ACTIVE' | 'SUSPENDED' | 'DELETION_PENDING' | 'DELETED';
 
 export interface ApplicationProfile {
   username: string;
