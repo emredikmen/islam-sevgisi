@@ -339,7 +339,6 @@ export function ProfileView({ username }: { username: string }) {
             selected="posts"
             items={[
               { id: "posts", label: "Paylaşımlar" },
-              { id: "media", label: "Medya", disabled: true, note: "Yakında" },
             ]}
           />
           {posts.length === 0 ? (

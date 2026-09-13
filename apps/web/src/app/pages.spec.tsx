@@ -18,7 +18,7 @@ vi.mock('@/dhikr/dhikr-api', () => ({ dhikrApi: { predefined: vi.fn().mockResolv
 vi.mock('@/prayer/prayer-api', () => ({ prayerApi: { daily: vi.fn(), range: vi.fn(), qibla: vi.fn(), countries: vi.fn(() => new Promise(() => undefined)), cities: vi.fn(), districts: vi.fn(), districtDaily: vi.fn(), districtRange: vi.fn() } }));
 vi.mock('@/hadith/hadith-api', () => ({ hadithApi: { collections: vi.fn().mockResolvedValue({ items: [] }), books: vi.fn(), list: vi.fn(), detail: vi.fn(), translations: vi.fn().mockResolvedValue({ items: [] }), topics: vi.fn().mockResolvedValue({ items: [] }), bookmarks: vi.fn().mockResolvedValue({ items: [], nextCursor: null }) } }));
 vi.mock('@/notifications/notification-api', () => ({ notificationApi: { preferences: vi.fn().mockResolvedValue({ items: [{ type: 'DHIKR_REMINDER', enabled: false }, { type: 'PRAYER_REMINDER', enabled: false }] }), setPreference: vi.fn() } }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }), notFound: () => { throw new Error('NEXT_NOT_FOUND'); } }));
 
 describe('W1 static reference pages', () => {
   it('defines the approved design tokens', () => {
@@ -53,11 +53,8 @@ describe('W1 static reference pages', () => {
     expect(document.body.textContent).not.toMatch(/05:42|07:10|13:18|16:54|19:31|20:52/u);
   });
 
-  it('renders the real Hadith integration with an honest zero-data state', async () => {
-    render(<HadithPage />);
-    expect(screen.getByRole('heading', { name: 'Hadis' })).toBeVisible();
-    expect(await screen.findByText('Hadis içerikleri henüz kullanıma hazır değil')).toBeVisible();
-    expect(document.body.textContent).not.toMatch(/Günün Hadisi|Sahih|Hasen|Zayıf/u);
+  it('keeps the deferred Hadith route out of the production surface', () => {
+    expect(() => HadithPage()).toThrow('NEXT_NOT_FOUND');
   });
 
   it('keeps the W4 profile route honest without fake profile data', async () => {
@@ -68,10 +65,10 @@ describe('W1 static reference pages', () => {
     expect(document.body.textContent).not.toMatch(/MODERATOR|ADMIN/u);
   });
 
-  it('renders real notification preferences without claiming delivery', async () => {
+  it('renders account settings without unfinished notification controls', () => {
     render(<SettingsPage />);
-    expect(await screen.findByRole('switch', { name: 'Zikir hatırlatmaları' })).not.toBeChecked();
-    expect(screen.getByRole('switch', { name: 'Namaz vakti hatırlatmaları' })).not.toBeChecked();
-    expect(screen.getByText(/browser push henüz etkin değildir/)).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Ayarlar' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Engellenen Hesaplar' })).toBeVisible();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
   });
 });

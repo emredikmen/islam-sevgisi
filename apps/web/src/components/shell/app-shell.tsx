@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Bookmark, BookOpen, Clock3, Compass, House, MessageSquareQuote, Search, Settings, Sparkles } from 'lucide-react';
+import { Bookmark, BookOpen, Clock3, Compass, House, Search, Settings, Sparkles } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { AuthNav } from '@/components/auth/auth-nav';
 import { MobileProfileLink } from '@/components/auth/mobile-profile-link';
@@ -7,7 +7,7 @@ import { MobileModerationLink } from '@/components/auth/mobile-moderation-link';
 
 const navGroups = [
   [{ href: '/', label: 'Ana Sayfa', icon: House }, { href: '/explore', label: 'Keşfet', icon: Compass }, { href: '/search', label: 'Ara', icon: Search }],
-  [{ href: '/quran', label: 'Kur’an', icon: BookOpen }, { href: '/dhikr', label: 'Zikir', icon: Sparkles }, { href: '/prayer-times', label: 'Namaz Vakitleri', icon: Clock3 }, { href: '/hadith', label: 'Hadis', icon: MessageSquareQuote }],
+  [{ href: '/quran', label: 'Kur’an', icon: BookOpen }, { href: '/dhikr', label: 'Zikir', icon: Sparkles }, { href: '/prayer-times', label: 'Namaz Vakitleri', icon: Clock3 }],
   [{ href: '/bookmarks', label: 'Kaydedilenler', icon: Bookmark }],
 ];
 

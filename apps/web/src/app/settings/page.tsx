@@ -1,3 +1,3 @@
-import { NotificationSettings } from '@/components/settings/notification-settings';
+import { AccountSettings } from '@/components/settings/account-settings';
 
-export default function Page() { return <NotificationSettings />; }
+export default function Page() { return <AccountSettings />; }

@@ -31,8 +31,8 @@ describe('QuranReader', () => {
   it('keeps Arabic reading available when the requested translation is unavailable', async () => {
     mocks.detail.mockResolvedValue(detail(1)); render(<QuranReader />); expect(await screen.findByText(exactArabic)).toBeVisible(); expect(screen.getByText('Meal şu anda yüklenemedi.')).toBeVisible();
   });
-  it('shows honest empty progress, bookmarks and audio availability', async () => {
-    render(<QuranReader />); await screen.findByText(exactArabic); expect(screen.getByText('Henüz kaydedilmiş bir konum yok.')).toBeVisible(); expect(screen.getByText('Henüz kayıtlı ayet yok.')).toBeVisible(); expect(screen.getByText('Sesli okuma henüz kullanıma hazır değil.')).toBeVisible(); expect(document.querySelector('audio')).toBeNull();
+  it('shows honest empty progress and bookmarks without unfinished audio controls', async () => {
+    render(<QuranReader />); await screen.findByText(exactArabic); expect(screen.getByText('Henüz kaydedilmiş bir konum yok.')).toBeVisible(); expect(screen.getByText('Henüz kayıtlı ayet yok.')).toBeVisible(); expect(screen.queryByText(/Sesli okuma/)).not.toBeInTheDocument(); expect(document.querySelector('audio')).toBeNull();
   });
   it('shows independent progress and bookmark loading states without blocking reading', async () => {
     mocks.progress.mockReturnValue(new Promise(() => undefined)); mocks.bookmarks.mockReturnValue(new Promise(() => undefined)); render(<QuranReader />); expect(await screen.findByText(exactArabic)).toBeVisible(); expect(screen.getAllByText('Yükleniyor…')).toHaveLength(2);
@@ -61,11 +61,11 @@ describe('QuranReader', () => {
   it('prevents rapid duplicate bookmark mutations', async () => {
     let release!: () => void; mocks.addBookmark.mockReturnValue(new Promise<void>((resolve) => { release = resolve; })); render(<QuranReader />); const button = await screen.findByRole('button', { name: /ayeti kaydet/ }); fireEvent.click(button); fireEvent.click(button); expect(mocks.addBookmark).toHaveBeenCalledTimes(1); await act(async () => release());
   });
-  it('enables native playback only for a real backend track URL', async () => {
-    mocks.reciters.mockResolvedValue({ items: [{ code: 'reviewed', displayName: 'Reviewed', nameArabic: null, countryCode: null }] }); mocks.tracks.mockResolvedValue({ surahNumber: 1, items: [{ reciter: { code: 'reviewed', displayName: 'Reviewed', nameArabic: null, countryCode: null }, mimeType: 'audio/mpeg', durationMs: null, playbackUrl: 'https://media.example.test/reviewed.mp3', source: { code: 'approved', name: 'Approved source', provider: null, sourceUrl: null, licenseName: null, licenseUrl: null, version: null, attributionText: null } }] }); render(<QuranReader />); expect(await screen.findByLabelText('Okuyucu')).toHaveValue('0'); expect(document.querySelector('audio')).toHaveAttribute('src', 'https://media.example.test/reviewed.mp3');
+  it('keeps reviewed audio data out of the V1 user surface', async () => {
+    mocks.reciters.mockResolvedValue({ items: [{ code: 'reviewed', displayName: 'Reviewed', nameArabic: null, countryCode: null }] }); mocks.tracks.mockResolvedValue({ surahNumber: 1, items: [{ reciter: { code: 'reviewed', displayName: 'Reviewed', nameArabic: null, countryCode: null }, mimeType: 'audio/mpeg', durationMs: null, playbackUrl: 'https://media.example.test/reviewed.mp3', source: { code: 'approved', name: 'Approved source', provider: null, sourceUrl: null, licenseName: null, licenseUrl: null, version: null, attributionText: null } }] }); render(<QuranReader />); await screen.findByText(exactArabic); expect(mocks.tracks).toHaveBeenCalled(); expect(screen.queryByLabelText('Okuyucu')).not.toBeInTheDocument(); expect(document.querySelector('audio')).toBeNull();
   });
-  it('isolates audio discovery failure from reading', async () => {
-    mocks.tracks.mockRejectedValue(new Error('failed')); render(<QuranReader />); expect(await screen.findByText('Sesli okuma bilgisi alınamadı.')).toBeVisible(); expect(await screen.findByText(exactArabic)).toBeVisible();
+  it('isolates deferred audio discovery failure from reading', async () => {
+    mocks.tracks.mockRejectedValue(new Error('failed')); render(<QuranReader />); expect(await screen.findByText(exactArabic)).toBeVisible(); expect(screen.queryByText('Sesli okuma bilgisi alınamadı.')).not.toBeInTheDocument();
   });
   it('supports previous/next boundaries and the labelled selector', async () => {
     render(<QuranReader />); await screen.findByText(exactArabic); expect(screen.getByRole('button', { name: 'Önceki sure' })).toBeDisabled(); fireEvent.change(screen.getByLabelText('Sure seç'), { target: { value: '2' } }); expect(await screen.findByText('الم')).toBeVisible(); expect(screen.getByRole('button', { name: 'Sonraki sure' })).toBeDisabled();

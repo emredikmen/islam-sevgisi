@@ -23,7 +23,7 @@ export function SearchExperience({ initialQuery = '', initialType }: { initialQu
     if (!auth.firebaseUser || auth.status !== 'ready') return;
     if (value.length < 2 || value.length > 100) { setValidation('Arama 2–100 karakter arasında olmalıdır.'); setResult(null); return; }
     const request = ++requestRef.current; setValidation(null); setError(null); setLoading(true); setQuery(value); setLimit(nextLimit);
-    try { const response = await searchApi.search(auth.firebaseUser, value, nextType ? [nextType] : undefined, nextLimit); if (request === requestRef.current) setResult(response); }
+    try { const response = await searchApi.search(auth.firebaseUser, value, nextType ? [nextType] : undefined, nextLimit); if (request === requestRef.current) setResult({ ...response, requestedTypes: response.requestedTypes.filter((item) => item !== 'HADITH'), sections: { ...response.sections, hadith: { items: [], hasMore: false } } }); }
     catch (cause) { if (request === requestRef.current) setError(cause instanceof ApiClientError && cause.status === 429 ? 'Çok fazla arama yapıldı. Kısa bir süre sonra tekrar deneyebilirsin.' : 'Arama şu anda tamamlanamadı.'); }
     finally { if (request === requestRef.current) setLoading(false); }
   }

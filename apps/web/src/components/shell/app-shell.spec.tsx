@@ -6,11 +6,12 @@ describe('Sidebar', () => {
     render(<Sidebar activePath="/dhikr" />);
     const expected = new Map([
       ['Ana Sayfa', '/'], ['Keşfet', '/explore'], ['Kur’an', '/quran'], ['Zikir', '/dhikr'],
-      ['Namaz Vakitleri', '/prayer-times'], ['Hadis', '/hadith'], ['Kaydedilenler', '/bookmarks'],
+      ['Namaz Vakitleri', '/prayer-times'], ['Kaydedilenler', '/bookmarks'],
       ['Giriş Yap', '/login'], ['Ayarlar', '/settings'],
     ]);
     for (const [label, href] of expected) expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', href);
     expect(screen.getByRole('link', { name: 'Zikir' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByRole('link', { name: 'Hadis' })).not.toBeInTheDocument();
   });
 });
 

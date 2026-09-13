@@ -1,7 +1,7 @@
 import type { AccountType, PostMediaType } from '@/social/types';
 
 export type SearchType = 'USERS' | 'POSTS' | 'QURAN' | 'DHIKR' | 'HADITH';
-export const SEARCH_TYPES: SearchType[] = ['USERS', 'POSTS', 'QURAN', 'DHIKR', 'HADITH'];
+export const SEARCH_TYPES: SearchType[] = ['USERS', 'POSTS', 'QURAN', 'DHIKR'];
 
 export interface SearchUser { username: string; displayName: string; avatarUrl: string | null; accountType: AccountType }
 export interface SearchPostMedia { id: string; mediaType: PostMediaType; url: string; mimeType: string; width: number | null; height: number | null; durationMs: number | null; sortOrder: number }

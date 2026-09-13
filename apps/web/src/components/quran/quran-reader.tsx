@@ -144,7 +144,12 @@ function Personalization({ progress, progressLoading, progressError, bookmarks, 
   return <section className="quran-personalization" aria-label="Kişisel Quran araçları"><Card className="quran-tool"><h2>Kaldığın yer</h2>{progressLoading ? <small role="status">Yükleniyor…</small> : progress ? <button type="button" onClick={() => choose(progress.surahNumber, progress.ayahNumber)}>{progress.surahNumber}. sure · {progress.ayahNumber}. ayet</button> : <small>Henüz kaydedilmiş bir konum yok.</small>}{progressError && <small className="quran-tool-error" role="status">{progressError}</small>}</Card><Card className="quran-tool"><h2>Kayıtlı ayetler</h2>{bookmarksLoading ? <small role="status">Yükleniyor…</small> : bookmarks.length === 0 ? <small>Henüz kayıtlı ayet yok.</small> : <div className="quran-bookmark-list">{bookmarks.map((item) => <button type="button" key={bookmarkKey(item.surahNumber, item.ayahNumber)} onClick={() => choose(item.surahNumber, item.ayahNumber)}><span>{item.surahNameLatin} · {item.ayahNumber}</span><span className="arabic-text" lang="ar" dir="rtl">{item.arabicText}</span></button>)}</div>}{bookmarkError && <small className="quran-tool-error" role="status">{bookmarkError}</small>}</Card><AudioAvailability tracks={audioTracks} loading={audioLoading} error={audioError} /></section>;
 }
 
-function AudioAvailability({ tracks, loading, error }: { tracks: QuranAudioTrack[]; loading: boolean; error: string | null }) {
+function AudioAvailability(props: { tracks: QuranAudioTrack[]; loading: boolean; error: string | null }) {
+  void props;
+  return null;
+}
+
+export function DeferredAudioAvailability({ tracks, loading, error }: { tracks: QuranAudioTrack[]; loading: boolean; error: string | null }) {
   const [selected, setSelected] = useState(0); const track = tracks[selected] ?? tracks[0]; const selectedIndex = track ? tracks.indexOf(track) : 0;
   return <Card className="quran-tool"><h2><Volume2 size={16} /> Sesli okuma</h2>{loading ? <small role="status">Uygun kayıtlar denetleniyor…</small> : error ? <small className="quran-tool-error" role="status">{error}</small> : !track ? <small>Sesli okuma henüz kullanıma hazır değil.</small> : <><label htmlFor="quran-audio-track">Okuyucu</label><select id="quran-audio-track" value={selectedIndex} onChange={(event) => setSelected(Number(event.target.value))}>{tracks.map((item, index) => <option value={index} key={`${item.reciter.code}:${item.source.code}`}>{item.reciter.displayName}</option>)}</select><audio controls preload="none" src={track.playbackUrl}>Tarayıcınız ses oynatmayı desteklemiyor.</audio></>}</Card>;
 }

@@ -1,3 +1,3 @@
-import { HadithExperience } from '@/components/hadith/hadith-experience';
+import { notFound } from 'next/navigation';
 
-export default function Page() { return <HadithExperience />; }
+export default function Page() { notFound(); }
